@@ -604,6 +604,8 @@
     padding:0 16px;font-weight:800;font-size:13.5px;min-height:48px;flex:none}
   .key-status{font-size:12.5px;font-weight:700;margin-top:8px;min-height:17px;color:#a7aac4}
   .key-status.ok{color:#2ee59d}.key-status.bad{color:#ff9db1}
+  .code-snippet{white-space:pre-wrap;word-break:break-word;background:rgba(0,0,0,.38);border:1px solid var(--stroke-soft);
+    border-radius:13px;padding:11px 12px;margin:10px 0 0;font:11.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#c9f7ff;text-align:left}
   .sender-name .prov-model{color:var(--faint);font-weight:600}
   .bubble.ai-note-bubble{opacity:.92;font-size:13.5px}
   .ai-limit-tag{float:right;font-size:11px;font-weight:800;letter-spacing:0;text-transform:none;color:#7fe7c4;
@@ -1855,7 +1857,7 @@
      peer-to-peer jay (Google STUN), direct na hole free TURN
      relay (openrelay) diye jabe, tai beshirbhag network-ei cholbe. */
   var call=null, callChan=null, outChans={}, orphanIce={}, ringInt=null;
-  var callChanLive=false, callResubTimer=null, callResubDelay=1000, callChanSince=0;
+  var callChanLive=false, callResubTimer=null, callResubDelay=250, callChanSince=0;
   var seenCallIds={}, processedSignalRows={};
   /* dm2 fallback signal row: text ei prefix diye shuru, chat-e dekhay na */
   var CALL_SIGNAL_PREFIX='\u0001sohol-call:';
@@ -1892,7 +1894,7 @@
       .subscribe(function(status){
         if(!me||me.id!==myId) return;
         if(status==='SUBSCRIBED'){
-          callChanLive=true; callResubDelay=1000;
+          callChanLive=true; callResubDelay=250;
           try{ callChan.track({uid:myId,ts:Date.now()}); }catch(e){}
           pollCallSignals(); /* disconnect thaka obosthay asha call dhoro */
         }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
@@ -1910,18 +1912,18 @@
       callChanLive=false;
       subscribeCallChannel();
     },callResubDelay);
-    callResubDelay=Math.min(callResubDelay*2,15000);
+    callResubDelay=Math.min(callResubDelay*2,8000);
   }
   /* tab-e fire ashle / net fire ashle: channel ghumiye thakle ekhoni jagao */
   function ensureCallChannels(){
     if(!sb||!me) return;
-    if(callChan&&!callChanLive&&Date.now()-callChanSince<6000){
+    if(callChan&&!callChanLive&&Date.now()-callChanSince<2500){
       pollCallSignals(); return; /* ekhono join hocche, churn koro na */
     }
     if(!callChan||!callChanLive){
       if(callResubTimer){ clearTimeout(callResubTimer); callResubTimer=null; }
       if(callChan&&!callChanLive){ try{ sb.removeChannel(callChan); }catch(e){} callChan=null; }
-      callResubDelay=1000;
+      callResubDelay=250;
       subscribeCallChannel();
     }else{
       try{ callChan.track({uid:me.id,ts:Date.now()}); }catch(e){}
@@ -1943,7 +1945,7 @@
     if(!me||document.visibilityState!=='visible') return;
     if(callChan&&callChanLive){ try{ callChan.track({uid:me.id,ts:Date.now()}); }catch(e){} }
     if(channel&&realtimeLive){ try{ channel.track({name:me.name,uid:me.id}); }catch(e){} }
-  },25000);
+  },12000);
   function teardownCallChannels(){
     if(callResubTimer){ clearTimeout(callResubTimer); callResubTimer=null; }
     if(sb&&callChan){ try{ sb.removeChannel(callChan); }catch(e){} }
@@ -1962,27 +1964,81 @@
     var ch=sb.channel('call-'+peerId,{config:{broadcast:{self:false}}});
     var ready=new Promise(function(res){
       var done=false;
-      ch.subscribe(function(s){
-        if(!done&&(s==='SUBSCRIBED'||s==='CHANNEL_ERROR'||s==='TIMED_OUT'||s==='CLOSED')){
-          done=true; res(s==='SUBSCRIBED');
+      ch.subscribe(function(st){
+        if(st==='SUBSCRIBED'){ if(oc) oc.live=true; }
+        else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){
+          if(oc) oc.live=false;
+          /* mora channel fele dao — porer warm-e notun kore subscribe hobe */
+          if(outChans[peerId]===oc) delete outChans[peerId];
+        }
+        if(!done&&(st==='SUBSCRIBED'||st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED')){
+          done=true; res(st==='SUBSCRIBED');
         }
       });
     });
-    oc=outChans[peerId]={ch:ch,ready:ready};
+    oc=outChans[peerId]={ch:ch,ready:ready,live:false};
     return oc;
   }
+  /* sob friend-er call channel age thekei warm + ICE pre-gather,
+     jeno call tap korlei invite beriye jay, handshake-er deri na thake */
+  function warmCallPaths(){
+    if(!me) return;
+    Object.keys(friends).slice(0,20).forEach(function(id){ warmOutChannel(id); });
+    warmIce();
+  }
+  var lastIceWarm=0;
+  function warmIce(){
+    var now=Date.now();
+    if(now-lastIceWarm<60000||call||!window.RTCPeerConnection) return;
+    lastIceWarm=now;
+    try{
+      var pc=new RTCPeerConnection({iceServers:ICE_SERVERS,iceCandidatePoolSize:10});
+      pc.createDataChannel('warm');
+      pc.createOffer().then(function(o){ return pc.setLocalDescription(o); }).catch(function(){});
+      setTimeout(function(){ try{ pc.close(); }catch(e){} },3000);
+    }catch(e){}
+  }
+  function firstTrue(promises){
+    return new Promise(function(resolve){
+      var left=promises.length, done=false;
+      if(!left){ resolve(false); return; }
+      promises.forEach(function(pr){
+        Promise.resolve(pr).then(function(v){
+          if(done) return;
+          if(v){ done=true; resolve(true); }
+          else if(--left===0) resolve(false);
+        },function(){ if(!done&&--left===0) resolve(false); });
+      });
+    });
+  }
+  function withTimeout(promise,ms){
+    return Promise.race([promise,new Promise(function(res){ setTimeout(function(){ res(false); },ms); })]);
+  }
+  var CALL_CRITICAL={invite:1,ack:1,answer:1,offer:1,cancel:1,reject:1,busy:1,end:1};
   function callSignal(peerId,payload,attempt){
     if(!sb||!me) return Promise.resolve(false);
     payload.from=me.id; payload.fromName=me.name; payload.to=peerId;
     var oc=warmOutChannel(peerId);
     if(!oc) return Promise.resolve(false);
-    return oc.ready.then(function(ok){
-      if(!ok) throw new Error('channel not ready');
-      return oc.ch.send({type:'broadcast',event:'call-signal',payload:payload});
-    }).then(function(r){
-      if(r!=='ok') throw new Error('send failed');
-      return true;
-    }).catch(function(){
+    var paths=[];
+    /* REST broadcast: channel subscribe na holeo ekhoni jay —
+       websocket-er pasapasi parallel, jeta age pouchai setai kaj kore,
+       duplicate receiver side-e dedupe hoy */
+    if(CALL_CRITICAL[payload.type]&&oc.ch.httpSend){
+      try{
+        paths.push(oc.ch.httpSend('call-signal',payload).then(function(r){
+          return !(r&&r.error);
+        },function(){ return false; }));
+      }catch(e){}
+    }
+    paths.push(withTimeout(oc.ready,800).then(function(ok){
+      if(!ok) return false;
+      return withTimeout(Promise.resolve(
+        oc.ch.send({type:'broadcast',event:'call-signal',payload:payload})
+      ).then(function(r){ return r==='ok'; },function(){ return false; }),1500);
+    },function(){ return false; }));
+    return firstTrue(paths).then(function(ok){
+      if(ok) return true;
       if(outChans[peerId]===oc){
         delete outChans[peerId];
         try{ sb.removeChannel(oc.ch); }catch(e){}
@@ -2031,18 +2087,21 @@
     var d=parseCallSignalRow(m);
     if(d&&d.type==='invite') handleInvite(d);
   }
+  var pollInFlight=false;
   function pollCallSignals(){
-    if(!sb||!me||document.visibilityState!=='visible') return;
+    if(!sb||!me||pollInFlight) return;
+    pollInFlight=true;
     sb.from('dm2').select('id,sender,receiver,text,ts')
       .eq('receiver',me.id).gt('ts',Date.now()-60000)
       .like('text',CALL_SIGNAL_PREFIX+'%')
       .order('ts',{ascending:false}).limit(5)
       .then(function(res){
+        pollInFlight=false;
         if(res.error||!me) return;
         (res.data||[]).forEach(handleSignalRow);
-      },function(){});
+      },function(){ pollInFlight=false; });
   }
-  setInterval(pollCallSignals,3000);
+  setInterval(pollCallSignals,1200);
 
   /* ---- ringtone / ringback (WebAudio, file lage na) ---- */
   function toneAt(freq,delay,dur,gain){
@@ -2143,7 +2202,7 @@
        shuru hoye jay, tai connect hote deri hoy na. Candidate
        gula trickle hoy — gathering sesh howar opekkha nai. */
     var pc=new RTCPeerConnection({iceServers:ICE_SERVERS,
-      iceCandidatePoolSize:4,bundlePolicy:'max-bundle',rtcpMuxPolicy:'require'});
+      iceCandidatePoolSize:10,bundlePolicy:'max-bundle',rtcpMuxPolicy:'require'});
     c.pc=pc;
     addLocalTracks(c);
     pc.ontrack=function(e){
@@ -2173,9 +2232,23 @@
   function addLocalTracks(c){
     if(!c.pc||!c.localStream) return;
     var have={};
-    c.pc.getSenders().forEach(function(s){ if(s.track) have[s.track.id]=true; });
+    c.pc.getSenders().forEach(function(snd){ if(snd.track) have[snd.track.id]=true; });
     c.localStream.getTracks().forEach(function(t){
-      if(!have[t.id]) c.pc.addTrack(t,c.localStream);
+      if(have[t.id]) return;
+      /* age theke banano transceiver thakle replaceTrack — renegotiation
+         lage na, media sathe sathe jete shuru kore */
+      var tx=null;
+      try{
+        tx=c.pc.getTransceivers().filter(function(x){
+          return x.receiver&&x.receiver.track&&x.receiver.track.kind===t.kind&&!x.sender.track;
+        })[0]||null;
+      }catch(e){}
+      if(tx&&tx.sender.replaceTrack){
+        tx.sender.replaceTrack(t).catch(function(){});
+        try{ tx.direction='sendrecv'; }catch(e){}
+      }else{
+        c.pc.addTrack(t,c.localStream);
+      }
     });
   }
   function checkConn(c){
@@ -2364,31 +2437,37 @@
       toast('Call er jonno secure (https) link lagbe broh 🔒'); return;
     }
     var c={id:newCallId(),peerId:user.id,peerName:user.name,kind:kind,dir:'out',
-      state:'starting',pendingIce:[],muted:false,camOff:false,speaker:true,
+      state:'ringing',pendingIce:[],muted:false,camOff:false,speaker:true,
       facing:'user',startedAt:0,logged:false,restarted:false,statusOverride:'',
       acked:false,inviteDelivered:false,retryTimers:[],signalRowId:null};
-    call=c; renderCall(); /* calling screen sathe sathe */
-    warmOutChannel(user.id); /* channel handshake media-r pashe pashe hok */
+    call=c; renderCall(); startRing(false); /* calling screen + ringback sathe sathe */
+    warmOutChannel(user.id); /* channel handshake pashe pashe hok */
     setupPC(c); /* ICE pool gathering ekhoni shuru */
+    /* media-r opekkha na kore transceiver diye offer baniye invite
+       ekhoni pathao — receiver sathe sathe ring pabe. Mic/camera
+       ready hole replaceTrack diye track boshe jabe. */
+    try{
+      if(c.pc&&c.pc.addTransceiver){
+        c.pc.addTransceiver('audio',{direction:'sendrecv'});
+        if(kind==='video') c.pc.addTransceiver('video',{direction:'sendrecv'});
+      }
+    }catch(e){}
     c.ringTimeout=setTimeout(function(){
-      if(call===c&&(c.state==='ringing'||c.state==='starting')){
+      if(call===c&&c.state==='ringing'){
         callSignal(c.peerId,{type:'cancel',callId:c.id});
         finishCall(c,'⏰ '+peerLabel(c)+' answer kore nai broh',missedLog(c));
       }
     },45000);
-    getCallMedia(kind).then(function(res){
-      if(call!==c){ stopStream(res.stream); return null; }
-      c.kind=res.kind; c.localStream=res.stream;
-      attachLocal(c); setupPC(c); addLocalTracks(c); renderCall();
-      return c.pc.createOffer()
+    if(c.pc){
+      c.pc.createOffer()
         .then(function(offer){ return c.pc.setLocalDescription(offer); })
         .then(function(){
           if(call!==c) return;
-          c.state='ringing'; renderCall(); startRing(false);
+          /* broadcast + dm2 signal row parallel — jeta age pouchai */
           sendInvite(c);
-          sendCallSignalRow(c); /* broadcast miss hole dm2 diye jabe */
-          /* ack na paowa porjonto invite abar pathao: 1s, 2s, 4s, 7s */
-          [1000,2000,4000,7000].forEach(function(delay){
+          sendCallSignalRow(c);
+          /* ack na paowa porjonto invite abar pathao, ghono ghono */
+          [350,700,1200,2000,3500,6000].forEach(function(delay){
             c.retryTimers.push(setTimeout(function(){
               if(call===c&&c.state==='ringing'&&!c.acked) sendInvite(c);
             },delay));
@@ -2398,10 +2477,23 @@
               callSignal(c.peerId,{type:'cancel',callId:c.id});
               finishCall(c,'Call pathano gelo na broh 😢 Internet check kore abar try koro.',null);
             }
-          },10000));
+          },8000));
+        })
+        .catch(function(){
+          if(call===c) finishCall(c,'Call start holo na broh 😢 Abar try koro.',null);
         });
+    }
+    getCallMedia(kind).then(function(res){
+      if(call!==c){ stopStream(res.stream); return; }
+      c.kind=res.kind; c.localStream=res.stream;
+      res.stream.getAudioTracks().forEach(function(t){ t.enabled=!c.muted; });
+      res.stream.getVideoTracks().forEach(function(t){ t.enabled=!c.camOff; });
+      attachLocal(c); setupPC(c); addLocalTracks(c); renderCall();
     }).catch(function(err){
-      if(call===c){ mediaToast(err,kind); finishCall(c,null,null); }
+      if(call===c){
+        callSignal(c.peerId,{type:'cancel',callId:c.id});
+        mediaToast(err,kind); finishCall(c,null,null);
+      }
     });
   }
 
@@ -2448,6 +2540,23 @@
     delete orphanIce[d.callId];
     call=c; renderCall(); startRing(true);
     setupPC(c); /* ring howar somoyei ICE gathering shuru, accept-e fast connect */
+    /* offer ta ekhoni bosiye dao + mic/camera age theke ready rakho —
+       accept chaplei answer beriye jabe, media-r opekkha thakbe na.
+       Accept-er age mic track off thake, kichu pathano hoy na. */
+    c.remoteReady=c.pc.setRemoteDescription(new RTCSessionDescription(c.offer))
+      .then(function(){
+        c.remoteSet=true; flushIce(c);
+        if(c.localStream) addLocalTracks(c);
+      }).catch(function(){ c.remoteSet=false; });
+    c.mediaPromise=getCallMedia(c.kind).then(function(res){
+      if(call!==c){ stopStream(res.stream); return null; }
+      c.kind=res.kind; c.localStream=res.stream;
+      res.stream.getAudioTracks().forEach(function(t){ t.enabled=false; });
+      attachLocal(c);
+      if(c.remoteSet) addLocalTracks(c);
+      renderCall();
+      return res;
+    },function(err){ c.mediaError=err; return null; });
     document.title='📞 '+peerLabel(c)+' call kortese…';
     /* app background-e thakuk ba samne — call notification ashbei,
        ringtone + vibration startRing() thekei cholche */
@@ -2473,31 +2582,48 @@
     document.title=savedTitle;
     c.state='connecting'; renderCall();
     broadcast('call-handled',{from:me.id,to:me.id,callId:c.id});
-    getCallMedia(c.kind).then(function(res){
+    var mediaP=c.mediaPromise||getCallMedia(c.kind).then(function(res){
       if(call!==c){ stopStream(res.stream); return null; }
-      c.kind=res.kind; c.localStream=res.stream;
-      attachLocal(c); setupPC(c); addLocalTracks(c); renderCall();
-      return c.pc.setRemoteDescription(new RTCSessionDescription(c.offer))
-        .then(function(){ flushIce(c); return c.pc.createAnswer(); })
-        .then(function(ans){ return c.pc.setLocalDescription(ans); })
-        .then(function(){
-          if(call!==c) return;
-          /* answer ack na paowa porjonto abar pathao — broadcast miss holeo connect hobe */
-          [1000,2000,4000].forEach(function(delay){
-            c.retryTimers.push(setTimeout(function(){
-              if(call===c&&!c.startedAt&&c.pc&&c.pc.localDescription){
-                callSignal(c.peerId,{type:'answer',callId:c.id,kind:c.kind,sdp:c.pc.localDescription});
-              }
-            },delay));
-          });
-          return callSignal(c.peerId,{type:'answer',callId:c.id,kind:c.kind,sdp:c.pc.localDescription});
-        })
-        .then(function(ok){
-          if(ok===false&&call===c){
-            callSignal(c.peerId,{type:'end',callId:c.id});
-            finishCall(c,'Call connect holo na broh 😢 Internet check kore abar try koro.',null);
-          }else if(call===c){ renderCall(); }
+      c.kind=res.kind; c.localStream=res.stream; attachLocal(c); renderCall();
+      return res;
+    },function(err){ c.mediaError=err; return null; });
+    mediaP.then(function(res){
+      if(call!==c) return null;
+      if(!res||!c.localStream) throw (c.mediaError||new Error('media'));
+      c.localStream.getAudioTracks().forEach(function(t){ t.enabled=!c.muted; });
+      c.localStream.getVideoTracks().forEach(function(t){ t.enabled=!c.camOff; });
+      setupPC(c);
+      var remoteP=(c.remoteReady||Promise.resolve()).then(function(){
+        if(call!==c) return;
+        if(!c.remoteSet){
+          return c.pc.setRemoteDescription(new RTCSessionDescription(c.offer))
+            .then(function(){ c.remoteSet=true; flushIce(c); });
+        }
+      });
+      return remoteP.then(function(){
+        if(call!==c) return null;
+        addLocalTracks(c); renderCall();
+        return c.pc.createAnswer();
+      }).then(function(ans){
+        if(!ans||call!==c) return null;
+        return c.pc.setLocalDescription(ans);
+      }).then(function(){
+        if(call!==c||!c.pc.localDescription) return null;
+        /* answer ack na paowa porjonto abar pathao — broadcast miss holeo connect hobe */
+        [400,900,1800,3500].forEach(function(delay){
+          c.retryTimers.push(setTimeout(function(){
+            if(call===c&&!c.startedAt&&c.pc&&c.pc.localDescription){
+              callSignal(c.peerId,{type:'answer',callId:c.id,kind:c.kind,sdp:c.pc.localDescription});
+            }
+          },delay));
         });
+        return callSignal(c.peerId,{type:'answer',callId:c.id,kind:c.kind,sdp:c.pc.localDescription});
+      }).then(function(ok){
+        if(ok===false&&call===c){
+          callSignal(c.peerId,{type:'end',callId:c.id});
+          finishCall(c,'Call connect holo na broh 😢 Internet check kore abar try koro.',null);
+        }else if(call===c){ renderCall(); }
+      });
     }).catch(function(err){
       if(call===c){
         callSignal(c.peerId,{type:'reject',callId:c.id,reason:'media'});
@@ -2614,9 +2740,9 @@
   callEl('callDeclineBtn').addEventListener('click',declineCall);
   callEl('callEndBtn').addEventListener('click',hangUp);
   callEl('callMuteBtn').addEventListener('click',function(){
-    if(!call||!call.localStream) return;
+    if(!call) return;
     call.muted=!call.muted;
-    call.localStream.getAudioTracks().forEach(function(t){ t.enabled=!call.muted; });
+    if(call.localStream) call.localStream.getAudioTracks().forEach(function(t){ t.enabled=!call.muted; });
     renderCall();
   });
   callEl('callCamBtn').addEventListener('click',function(){
@@ -2997,6 +3123,7 @@
     if(typeof updateNavBadge==='function') updateNavBadge();
     if(typeof profileFriendsCache!=='undefined' && profileFriendsCache) profileFriendsCache={};
     if(typeof view!=='undefined' && view!=='chats' && typeof renderSocial==='function') renderSocial();
+    if(typeof warmCallPaths==='function') warmCallPaths();
   }
   function requestWith(pid){
     for(var i=0;i<requests.length;i++){
@@ -3889,10 +4016,39 @@
         +'<button type="button" data-test-key="'+p+'">Test ✓</button></div>'
         +'<div class="key-status" id="key-status-'+p+'">'+(keys[p]?'✅ Key save kora ache (••••'+esc(String(keys[p]).slice(-4))+')':'')+'</div></div>';
     });
+    var agentRouterSnippet=JSON.stringify({
+      "$schema":"https://opencode.ai/config.json",
+      provider:{agentrouter:{
+        npm:"@ai-sdk/openai-compatible",
+        name:"AgentRouter",
+        options:{baseURL:"https://agentrouter.org/v1",apiKey:"YOUR_AGENTROUTER_KEY"},
+        models:{"deepseek-v4.1-flash":{name:"DeepSeek V4.1 Flash"}}
+      }},
+      model:"agentrouter/deepseek-v4.1-flash"
+    },null,2);
+    html+='<div class="key-card"><h4>📱 Phone-e OpenCode + AgentRouter</h4>'
+      +'<p class="key-sub">Phone-er <b>Termux</b>-e OpenCode chalate <b>~/.config/opencode/opencode.json</b> file-e niche config ta bosao. '
+      +'Model <b>deepseek-v4.1-flash</b>, OpenAI-compatible. <b>YOUR_AGENTROUTER_KEY</b>-er jaygay nijer AgentRouter key bosaba — key karo sathe share koro na 🔒 '
+      +'Prompt <b>English-e</b> dio broh, Roman Bangla dile AgentRouter block kore dite pare. Tarpor Termux-e <b>opencode</b> chaliye <b>/models</b> theke DeepSeek V4.1 Flash select koro.</p>'
+      +'<pre class="code-snippet">'+esc(agentRouterSnippet)+'</pre>'
+      +'<button type="button" class="rowbtn" id="copyAgentRouter">📋 Config copy koro</button></div>';
     html+='<button type="button" class="primary" id="aiKeysSave">Save koro 💾</button>'
       +'<button type="button" class="ghost" id="aiKeysClose">Close</button>';
     openSheet(html);
     $('aiKeysClose').onclick=closeSheet;
+    $('copyAgentRouter').onclick=function(){
+      var done=function(){ toast('📋 Config copy hoise broh! Termux-er opencode.json-e paste kore nijer key bosao 🔑'); pop(880); };
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(agentRouterSnippet).then(done,function(){ toast('Copy holo na broh 😢 Config ta select kore manually copy koro.'); });
+      }else{
+        var ta=document.createElement('textarea');
+        ta.value=agentRouterSnippet; ta.style.position='fixed'; ta.style.opacity='0';
+        document.body.appendChild(ta); ta.select();
+        try{ document.execCommand('copy'); done(); }
+        catch(e){ toast('Copy holo na broh 😢 Config ta select kore manually copy koro.'); }
+        ta.remove();
+      }
+    };
     $('aiKeysSave').onclick=function(){
       var next={};
       ['gemini','groq','openrouter'].forEach(function(p){
@@ -4546,7 +4702,7 @@
     $('voiceCallBtn').hidden=false; $('videoCallBtn').hidden=false;
     partnerAvatar.style.fontSize='';
     partner={id:user.id,name:user.name,avatar_url:user.avatar_url||''};
-    warmOutChannel(partner.id); /* call dile channel ready thakbe */
+    warmOutChannel(partner.id); warmIce(); /* call dile channel + ICE ready thakbe */
     replyTo=null; editingMsg=null; updateReplyBar();
     room=roomFor(me.id,partner.id);
     seenByPartnerTs=0; lastOwnTs=0; reactions={};
