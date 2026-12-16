@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Sohol Chat">
 <meta name="application-name" content="Sohol Chat">
-<meta name="app-version" content="2026.12.17-3">
+<meta name="app-version" content="2026.12.17-4">
 <meta name="description" content="Sohol Chat — bondhuder sathe private chat, group, voice/video call, story, profile ar All-in-One AI. Phone-e app hishebe install kore home screen theke kholo.">
 <link rel="canonical" href="https://m06379899-del.github.io/sohol-chat/">
 <meta property="og:url" content="https://m06379899-del.github.io/sohol-chat/">
@@ -1302,7 +1302,7 @@
      video chhoto/low-fps, prefetch bondho, message queue te rekhe
      net ashle auto pathano. APK live URL khole bole web update
      manei APK update — version check kore banner dekhai. */
-  var APP_VERSION='2026.12.17-3';
+  var APP_VERSION='2026.12.17-4';
   var LIVE_URL='https://m06379899-del.github.io/sohol-chat/';
   var outbox=[], outboxBusy=false, outboxTimer=null;
   function netProfile(){
@@ -3970,15 +3970,18 @@
     if(ts>(readTs[pid]||0)){ readTs[pid]=ts; saveReadTs(); }
   }
 
-  /* ================= AI contacts (Gemini / Groq / OpenRouter) =================
+  /* ================= AI contacts (Gemini / Groq / OpenRouter / AgentRouter) =================
      Prottek AI ekta contact er moto: alada naam, emoji avatar, personality.
      SHARED AI: normal user-er nijer key lage na. Age Supabase Edge
      Function proxy try hoy — POST {SUPABASE_URL}/functions/v1/ai-proxy
      body {provider,model,ai_id,system,messages:[{role,content}],
      temperature,max_tokens}, header-e user-er Supabase JWT + apikey.
      Owner-er provider key gula Edge Function-er server-side secret-e
-     thakbe (GEMINI_API_KEY / GROQ_API_KEY / OPENROUTER_API_KEY) —
-     page-e kokhono na. Response {text,provider,model} (OpenAI/Gemini
+     thakbe (GEMINI_API_KEY / GROQ_API_KEY / OPENROUTER_API_KEY /
+     AGENTROUTER_API_KEY) —
+     page-e kokhono na. AgentRouter sudhu shared proxy diyei chole
+     (provider:'agentrouter', model:'deepseek-v4.1-flash') — or nijer-key
+     card nai, normal user key option dekhbei na. Response {text,provider,model} (OpenAI/Gemini
      shape-o parse hoy). Proxy fail/not-deployed hole admin-er nijer
      key fallback. API key settings SUDHU admin/owner-er jonno — normal
      user key dekhte ba change korte pare na, sudhu daily limit dekhay.
@@ -3998,8 +4001,16 @@
     openrouter:{label:'OpenRouter',short:'OpenRouter',emoji:'🌐',color:'#e3b3ff',grad:'linear-gradient(135deg,#8b3dff,#ff4d8d)',keyName:'OpenRouter API key',getUrl:'https://openrouter.ai/keys',
       getLabel:'openrouter.ai/keys',defaultModel:'openrouter/free',
       models:['openrouter/free'],
-      hint:'OpenRouter theke free key nao — free model gula use hobe.'}
+      hint:'OpenRouter theke free key nao — free model gula use hobe.'},
+    agentrouter:{label:'AgentRouter',short:'AgentRouter',emoji:'🧭',color:'#5effc3',grad:'linear-gradient(135deg,#00b894,#00d68f)',keyName:'AgentRouter API key',getUrl:'https://agentrouter.org',
+      getLabel:'agentrouter.org',defaultModel:'deepseek-v4.1-flash',
+      models:['deepseek-v4.1-flash'],
+      hint:'AgentRouter shared AI server diye chole — normal user key dekhbe na.'}
   };
+  /* All-in-One order: 4 provider-i reply dibe. Own-key fallback card sudhu
+     prothom 3 tar — AgentRouter shared proxy-only. */
+  var AI_PROVIDER_ORDER=['gemini','groq','openrouter','agentrouter'];
+  var AI_OWN_KEY_PROVIDERS=['gemini','groq','openrouter'];
   var AI_COMMON=' You are chatting inside the Sohol Chat app like a friend, Messenger style. '
     +'CRITICAL LANGUAGE RULE — THIS OVERRIDES EVERYTHING ELSE: ALWAYS reply in the SAME language and script the user wrote in. '
     +'If the user writes Roman Bangla (Bangla with English letters, like "ki khobor broh?" or "ekta golpo bolo"), reply ONLY in Roman Bangla. '
@@ -4014,11 +4025,11 @@
     +'Reply in short friendly paragraphs, use some emoji, and do not make it too long unless the user asks. '
     +'Never claim to be human; if asked, say you are an AI friend. Always keep the language clean and friendly.';
   var AI_CONTACTS=[
-    {id:'ai-allinone',name:'All-in-One AI',emoji:'✨',isAI:true,isAllInOne:true,provider:'all',model:'Gemini + Groq + OpenRouter',
+    {id:'ai-allinone',name:'All-in-One AI',emoji:'✨',isAI:true,isAllInOne:true,provider:'all',model:'Gemini + Groq + OpenRouter + AgentRouter',
      grad:'linear-gradient(135deg,#00c2ff,#8b3dff 48%,#ff4d8d)',temp:0.8,maxTokens:1000,
-     tagline:'Ek message, sob AI reply dibe! Gemini • Groq • OpenRouter 🔥',
+     tagline:'Ek message, sob AI reply dibe! Gemini • Groq • OpenRouter • AgentRouter 🔥',
      starters:['Ki khobor broh? 😄','Ekta mojar fact bolo to','Black hole ki, sohoj kore bujhao'],
-     system:'You are one AI friend in the All-in-One AI team. When the user sends one message, Gemini, Groq and OpenRouter each reply separately; give your own best reply in your own style. Do not talk about the other AIs, just answer the user.'+AI_COMMON},
+     system:'You are one AI friend in the All-in-One AI team. When the user sends one message, Gemini, Groq, OpenRouter and AgentRouter each reply separately; give your own best reply in your own style. Do not talk about the other AIs, just answer the user.'+AI_COMMON},
     {id:'ai-muse',name:'Muse Bondhu',emoji:'🤖',isAI:true,provider:'gemini',model:'gemini-3.5-flash',
      grad:'linear-gradient(135deg,#00c2ff,#8b3dff)',temp:0.85,maxTokens:800,
      tagline:'Tomar AI bondhu — ja iccha kotha bolo 💬',
@@ -4056,17 +4067,18 @@
   }
   function aiDisplayName(ai){ return (prefs.nick&&prefs.nick[ai.id])||ai.name; }
   function aiProviderLine(ai){
-    return ai.isAllInOne?'Gemini + Groq + OpenRouter':(AI_PROVIDERS[ai.provider].label+' • '+ai.model);
+    return ai.isAllInOne?'Gemini + Groq + OpenRouter + AgentRouter':(AI_PROVIDERS[ai.provider].label+' • '+ai.model);
   }
   function aiReadyProviders(){
-    /* shared proxy thakle 3 provider-i ready; proxy down janle nijer key gula */
-    if(sharedAIState!=='down') return ['gemini','groq','openrouter'];
+    /* shared proxy thakle 4 provider-i ready; proxy down janle nijer key gula
+       (AgentRouter shared-only bole tokhon bad) */
+    if(sharedAIState!=='down') return AI_PROVIDER_ORDER.slice();
     var k=loadAIKeys();
-    return ['gemini','groq','openrouter'].filter(function(p){ return !!k[p]; });
+    return AI_PROVIDER_ORDER.filter(function(p){ return !!k[p]; });
   }
   function aiPendingProviders(ai){
     var d=aiPendingDetail[ai.id]||{};
-    return ['gemini','groq','openrouter'].filter(function(p){ return d[p]>0; });
+    return AI_PROVIDER_ORDER.filter(function(p){ return d[p]>0; });
   }
   function aiPreviewText(m){
     var body=parseReply(m.text||'').body;
@@ -4082,7 +4094,7 @@
     if(aiKeysFor===me.id&&aiKeysCache) return aiKeysCache;
     aiKeysFor=me.id; aiKeysCache={};
     try{ aiKeysCache=JSON.parse(localStorage.getItem('sohol-chat-ai-keys-'+me.id)||'{}')||{}; }catch(e){ aiKeysCache={}; }
-    ['gemini','groq','openrouter'].forEach(function(p){
+    AI_PROVIDER_ORDER.forEach(function(p){
       if(aiKeysCache[p]) aiKeysCache[p]=cleanAIKey(aiKeysCache[p]);
       if(!aiKeysCache[p]) delete aiKeysCache[p];
     });
@@ -4095,7 +4107,7 @@
   }
   function hasAnyAIKey(){
     var k=loadAIKeys();
-    return !!(k.gemini||k.groq||k.openrouter);
+    return AI_OWN_KEY_PROVIDERS.some(function(p){ return !!k[p]; });
   }
   /* shared AI state: unknown = try kore dekho, ready = proxy cholche,
      down = proxy nai/fail (10 min por abar try) */
@@ -4105,7 +4117,7 @@
   }
 
   /* ---- daily AI limit: ekjon dine sob AI mile mot 10 ta message ----
-     All-in-One-e ek message-e 3 AI reply dileo count hobe 1 tai.
+     All-in-One-e ek message-e 4 AI reply dileo count hobe 1 tai.
      Count ei phone-e localStorage-e, prottek user-er alada; Dhaka time
      raat 12 ta bajlei notun din, count auto 0. Admin/owner unlimited. */
   var AI_DAILY_LIMIT=10;
@@ -4375,6 +4387,7 @@
     /* Groq: sudhu dorkari header (Content-Type + Authorization) — extra header-e
        CORS preflight fail kore "Failed to fetch" ashte pare */
     if(provider==='groq') return callOpenAIStyle(ai,key,model,'https://api.groq.com/openai/v1/chat/completions',null,provider);
+    if(provider==='agentrouter') return Promise.reject(new Error('no-key')); /* shared proxy-only, direct call na */
     return callOpenAIStyle(ai,key,model,'https://openrouter.ai/api/v1/chat/completions',
       {'X-Title':'Sohol Chat'},provider);
   }
@@ -4489,13 +4502,13 @@
     var keys=loadAIKeys();
     var attempts=[];
     if(keys[ai.provider]) attempts.push({provider:ai.provider,model:ai.model});
-    ['gemini','groq','openrouter'].forEach(function(p){
+    AI_PROVIDER_ORDER.forEach(function(p){
       if(p!==ai.provider&&keys[p]) attempts.push({provider:p,model:AI_PROVIDERS[p].defaultModel});
     });
     if(!attempts.length){
       /* nijer key nai — shared AI diyei cholbe (normal user) */
       attempts.push({provider:ai.provider,model:ai.model});
-      ['gemini','groq','openrouter'].forEach(function(p){
+      AI_PROVIDER_ORDER.forEach(function(p){
         if(p!==ai.provider) attempts.push({provider:p,model:AI_PROVIDERS[p].defaultModel});
       });
     }
@@ -4523,7 +4536,8 @@
     });
   }
 
-  /* ---- AI settings sheet: SUDHU admin/owner (3 provider er key + test).
+  /* ---- AI settings sheet: SUDHU admin/owner (3 provider er nijer key + test;
+     AgentRouter shared server secret diye chole, ekhane card nai).
      Normal user kono vabei key dekhte/change korte parbe na — tader jonno
      sudhu daily AI limit. ---- */
   function openAISettings(){
@@ -4541,8 +4555,8 @@
     var html='<h3>👑 Admin — 🔑 AI API Key Settings</h3>'
       +'<p>🤖 <b>Shared AI:</b> normal user der nijer key lage na — age Supabase Edge Function <b>ai-proxy</b> try hoy, owner key server-side secret-e thake. '
       +'Proxy fail hole niche deya tomar nijer key <b>fallback</b> hishebe cholbe (sudhu ei phone-e thake 🔒). '
-      +'3 provider er key thakle <b>All-in-One AI</b>-te ek message-e 3 tai reply dibe 🔥<br>⏳ Ekjon dine sob AI mile mot <b>'+AI_DAILY_LIMIT+' ta</b> message dite parbe (All-in-One-o 1 tai count) — admin unlimited 👑</p>';
-    ['gemini','groq','openrouter'].forEach(function(p){
+      +'Server-e 4 provider er key thakle <b>All-in-One AI</b>-te ek message-e 4 tai reply dibe — Gemini, Groq, OpenRouter ar <b>AgentRouter</b> (deepseek-v4.1-flash, sudhu shared server diye) 🔥<br>⏳ Ekjon dine sob AI mile mot <b>'+AI_DAILY_LIMIT+' ta</b> message dite parbe (All-in-One-o 1 tai count) — admin unlimited 👑</p>';
+    AI_OWN_KEY_PROVIDERS.forEach(function(p){
       var info=AI_PROVIDERS[p];
       html+='<div class="key-card"><h4>'+esc(info.label)+'</h4>'
         +'<p class="key-sub">'+esc(info.hint)+'<br>Key nao: <a href="'+info.getUrl+'" target="_blank" rel="noopener">'+esc(info.getLabel)+'</a></p>'
@@ -4585,7 +4599,7 @@
     };
     $('aiKeysSave').onclick=function(){
       var next={};
-      ['gemini','groq','openrouter'].forEach(function(p){
+      AI_OWN_KEY_PROVIDERS.forEach(function(p){
         var v=cleanAIKey($('key-'+p).value);
         if(v) next[p]=v;
       });
@@ -4664,8 +4678,8 @@
     }else if(!aiAvailable()){
       keyLine=esc(ai.tagline)+'<br>🤖 Shared AI ekhono setup hocche broh — admin setup sesh korlei key charai chat shuru hobe.';
     }else if(ai.isAllInOne){
-      keyLine=esc(ai.tagline)+'<br>✅ Gemini &nbsp;•&nbsp; ✅ Groq &nbsp;•&nbsp; ✅ OpenRouter'
-        +'<br>Ekta message dao — 3 AI-i alada bubble-e reply dibe 🔥 Nijer key lagbe na!';
+      keyLine=esc(ai.tagline)+'<br>✅ Gemini &nbsp;•&nbsp; ✅ Groq &nbsp;•&nbsp; ✅ OpenRouter &nbsp;•&nbsp; ✅ AgentRouter'
+        +'<br>Ekta message dao — 4 AI-i alada bubble-e reply dibe 🔥 Nijer key lagbe na!';
     }else if(!hasAnyAIKey()){
       keyLine=esc(ai.tagline)+'<br>'+esc(aiProviderLine(ai))+'<br>🤖 Nijer key lagbe na — shared AI diye cholbe!';
     }else{
@@ -4769,15 +4783,15 @@
   }
   function requestAllInOneReply(ai,onlyProviders){
     var keys=loadAIKeys();
-    var wanted=(onlyProviders&&onlyProviders.length)?onlyProviders:['gemini','groq','openrouter'];
-    /* shared AI: key na thakleo 3 provider-i try hobe */
+    var wanted=(onlyProviders&&onlyProviders.length)?onlyProviders:AI_PROVIDER_ORDER.slice();
+    /* shared AI: key na thakleo 4 provider-i try hobe (AgentRouter shoho) */
     var targets=aiAvailable()?wanted.slice():wanted.filter(function(p){ return !!keys[p]; });
     var missing=wanted.filter(function(p){ return targets.indexOf(p)===-1; });
     var hist=aiHist[ai.id]||(aiHist[ai.id]=[]);
     if(!targets.length){
       var fmsg={sender:ai.id,ts:Date.now(),_aiFailed:true,_failed:true,
         text:isAdmin()
-          ? '🔑 Broh, shared AI setup baki ache. Uporer 🔑 button-e nijer free key bosale totokkhon All-in-One cholbe — shared setup hole key charai 3 tai reply dibe!'
+          ? '🔑 Broh, shared AI setup baki ache. Uporer 🔑 button-e nijer free key bosale totokkhon All-in-One cholbe — shared setup hole key charai 4 tai reply dibe!'
           : '🤖 Broh, shared AI ekhono setup hocche — admin setup sesh korlei key charai All-in-One AI reply dibe. Totokkhon bondhuder sathe chat koro 💬'};
       hist.push(fmsg);
       if(activeAI&&activeAI.id===ai.id){
@@ -4791,7 +4805,7 @@
     if(missing.length&&!onlyProviders&&isAdmin()&&sharedAIState==='down'){
       var note={sender:ai.id,ts:Date.now(),_aiNote:true,
         text:'🔑 '+missing.map(function(p){ return AI_PROVIDERS[p].short; }).join(' + ')
-          +' shared AI down ar key-o nai bole skip korlam broh. 🔑 settings-e key bosale orao reply dibe!'};
+          +' shared AI down ar key-o nai bole skip korlam broh.'};
       hist.push(note);
       saveAIHistory(ai);
       if(activeAI&&activeAI.id===ai.id) renderMessage(note,false,false);
@@ -5277,7 +5291,7 @@
       }else{
         partnerStatus.textContent=aiAvailable()
           ? '🟢 Active now • '+aiLimitShort()+' • '+(activeAI.isAllInOne
-              ? aiReadyProviders().length+'/3 AI ready — sobai reply dibe'
+              ? aiReadyProviders().length+'/'+AI_PROVIDER_ORDER.length+' AI ready — sobai reply dibe'
               : AI_PROVIDERS[activeAI.provider].label)
           : (isAdmin()?'🔑 Shared AI setup baki — nijer key add koro ⋯':'🤖 Shared AI setup hocche • '+aiLimitShort());
         partnerStatus.className='online';
