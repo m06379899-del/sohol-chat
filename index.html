@@ -783,6 +783,81 @@
     padding:14px;font-weight:800;margin-top:12px;min-height:52px;box-shadow:0 10px 26px rgba(255,45,95,.4)}
   .nav-btn[hidden]{display:none!important}
   .sheet label.sheet-label{display:block;font-size:12.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#a7aac4;margin:14px 3px 2px}
+
+  /* ===== v23: phone overflow fix + notification banner =====
+     Video-te dekha gese page ta screen-er cheye boro hoye jacchilo:
+     header-e title + 6 ta icon, tabs-e nowrap, person row-te
+     Profile/Pending/Cancel — sob mile horizontal scroll ashto.
+     Ekhon sob kichu screen-er moddhei fit hobe, side scroll nai. */
+  html,body{max-width:100%;overflow-x:clip}
+  body{width:100%}
+  img,video{max-width:100%}
+  #appView,.shell,#listPane,#chatPane,#socialPane{min-width:0;max-width:100%}
+  .shell{width:100%}
+  #listPane{overflow:hidden}
+  .list-head,.tabs,.search-wrap,#storyRow,#activeRow,#chatList{max-width:100%;min-width:0}
+  #chatList{overflow-x:hidden}
+  .list-head-row{min-width:0}
+  .list-head h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .me-chip{min-width:0}
+  .me-chip>span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tabs{width:auto}
+  .tab-btn{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;padding:11px 2px}
+  .chat-row,.person-row{max-width:100%;min-width:0}
+  .row-main{display:block;min-width:0;max-width:100%}
+  .row-top,.row-bottom{min-width:0;max-width:100%}
+  .section-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .ai-limit-tag{float:none;margin-left:auto;flex:none}
+  .person-actions{min-width:0}
+  #socialScroll,#socialContent{overflow-x:clip;min-width:0;max-width:100%}
+  #toast{white-space:normal;line-height:1.45}
+  .pin-row{max-width:100%}
+  .pin-box{flex:1 1 0;min-width:0;max-width:49px}
+  #recordBar,#uploadBar{flex-wrap:wrap}
+  .sheet{max-width:min(520px,100vw)}
+  .notif-banner{display:flex;align-items:center;gap:9px;margin-top:12px;padding:11px 13px;border-radius:16px;
+    background:linear-gradient(120deg,rgba(247,185,40,.18),rgba(255,77,141,.16));
+    border:1px solid rgba(247,185,40,.42);font-size:13px;font-weight:700;line-height:1.45}
+  .notif-banner .nb-text{flex:1;min-width:0}
+  .notif-banner .nb-on{flex:none;border:0;background:var(--grad);color:#fff;border-radius:999px;
+    padding:9px 15px;font-weight:800;font-size:13px;min-height:40px}
+  .notif-banner .nb-x{flex:none;border:0;background:transparent;color:var(--muted);width:32px;height:32px;border-radius:50%;font-size:15px}
+  @media (max-width:640px){
+    .list-head{padding:14px 12px 4px}
+    .list-head-row{gap:7px}
+    .list-head h2{font-size:24px}
+    .icon-btn{width:38px;height:38px;border-radius:12px}
+    /* Profile bottom nav-e ache, install auth screen-e — header-e
+       egula thakle title/icon screen-er baire chole jay */
+    .list-head .install-btn,#profileBtn{display:none}
+    .tabs{padding:10px 10px 2px;gap:5px}
+    .tab-btn{font-size:12.5px;padding:10px 2px;min-height:44px;border-radius:13px}
+    .search-wrap{padding:10px 10px 6px}
+    #storyRow{padding:6px 6px 0}
+    #chatList{padding:4px 6px 104px}
+    .chat-row,.person-row{gap:10px;padding:10px 8px;border-radius:17px}
+    .chat-row .avatar,.person-row .avatar{width:50px;height:50px;font-size:20px}
+    .row-name{font-size:15px}
+    .row-preview{font-size:13px}
+    .person-actions{flex-direction:row;flex-wrap:wrap;align-items:center;max-width:46%;gap:5px}
+    .act-btn{padding:7px 10px;font-size:12px;min-height:36px}
+    .pending-tag{padding:5px 8px;font-size:11px}
+    .act-label{display:none}
+    .section-title{margin:14px 8px 6px}
+    #bottomNav{padding-left:10px;padding-right:10px}
+    .nav-btn{min-width:0}
+    .bar-btn{padding:8px 13px}
+    .call-actions{gap:10px}
+    #callIncoming{gap:44px}
+  }
+  @media (max-width:380px){
+    .list-head h2{font-size:21px}
+    .icon-btn{width:35px;height:35px}
+    .tab-btn{font-size:11.5px}
+    .chat-row .avatar,.person-row .avatar{width:46px;height:46px;font-size:18px}
+    .act-btn{font-size:11.5px;padding:6px 8px}
+    .person-actions{max-width:44%}
+  }
 </style>
 </head>
 <body>
@@ -854,6 +929,12 @@
           <span class="avatar-wrap"><span class="avatar" id="myAvatar" style="width:27px;height:27px;font-size:12.5px">?</span></span>
           <span>Login: <b id="myNameLabel"></b></span>
           <span id="connPill">Connecting…</span>
+        </div>
+        <div class="notif-banner" id="notifBanner" hidden>
+          <span aria-hidden="true">🔔</span>
+          <span class="nb-text">Notification Allow koro — app khola ba background-e thakle call-e ringtone bajbe, message-e alert ashbe.</span>
+          <button type="button" class="nb-on" id="notifOnBtn">On koro</button>
+          <button type="button" class="nb-x" id="notifXBtn" aria-label="Banner bondho koro">✕</button>
         </div>
       </div>
 
@@ -1041,7 +1122,12 @@
   var SUPABASE_URL = "https://khqwytyutdxfxsvmxnns.supabase.co";
   var SUPABASE_KEY = "sb_publishable_Py8hd_8BEIr8XCXX4YUkeg__IYw4dyR";
   var sb = (window.supabase && window.supabase.createClient)
-    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY,{
+        /* login cache: session phone-e save thakbe, app bondho kore
+           khulleo abar login korte hobe na (logout na kora porjonto) */
+        auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,
+              storageKey:'sohol-chat-auth'}
+      }) : null;
   var PAGE = 50;
   var MAX_FILE_BYTES = 100*1024*1024;   /* 100MB */
   var EXPIRY_MS = 60*60*1000;           /* server copy lives 1 hour */
@@ -1237,12 +1323,15 @@
     idbPromise=new Promise(function(resolve){
       if(!window.indexedDB){ resolve(null); return; }
       try{
-        var req=indexedDB.open('sohol-chat-cache',1);
+        var req=indexedDB.open('sohol-chat-cache',2);
         req.onupgradeneeded=function(){
           var db=req.result;
           if(!db.objectStoreNames.contains('media')){
             var store=db.createObjectStore('media',{keyPath:'key'});
             store.createIndex('room','room',{unique:false});
+          }
+          if(!db.objectStoreNames.contains('kv')){
+            db.createObjectStore('kv',{keyPath:'key'});
           }
         };
         req.onsuccess=function(){ resolve(req.result); };
@@ -1444,6 +1533,292 @@
       return rows.concat(extra).sort(function(a,b){ return Number(a.ts)-Number(b.ts); });
     }).catch(function(){ return rows; });
   }
+
+  /* ================= user data cache (login/profile/list) =================
+     Login session Supabase localStorage-e rakhe. Tar upore user list,
+     friend request, last message, group, story, post — sob snapshot
+     localStorage + IndexedDB-te save hoy, tai app khullei cache theke
+     sathe sathe dekhabe, net slow/offline holeo khali screen na.
+     Server theke fresh data ashle snapshot update hoye jay. */
+  var snapshotReady=false, snapshotTimer=null;
+  function snapshotKey(){ return me?'sohol-chat-snapshot-'+me.id:''; }
+  function idbKvPut(key,value){
+    return idbOpen().then(function(db){
+      if(!db) return false;
+      return new Promise(function(resolve){
+        try{
+          var r=db.transaction('kv','readwrite').objectStore('kv').put({key:key,value:value,savedAt:Date.now()});
+          r.onsuccess=function(){ resolve(true); };
+          r.onerror=function(){ resolve(false); };
+        }catch(e){ resolve(false); }
+      });
+    }).catch(function(){ return false; });
+  }
+  function idbKvGet(key){
+    return idbOpen().then(function(db){
+      if(!db) return null;
+      return new Promise(function(resolve){
+        try{
+          var r=db.transaction('kv','readonly').objectStore('kv').get(key);
+          r.onsuccess=function(){ resolve(r.result?r.result.value:null); };
+          r.onerror=function(){ resolve(null); };
+        }catch(e){ resolve(null); }
+      });
+    }).catch(function(){ return null; });
+  }
+  function buildSnapshot(){
+    if(!me) return null;
+    return {
+      v:1,savedAt:Date.now(),
+      me:{id:me.id,name:me.name,email:me.email||'',avatar_url:me.avatar_url||'',
+          cover_url:me.cover_url||'',bio:me.bio||'',about:me.about||{}},
+      users:users,requests:requests,lastMsg:lastMsg,unread:unread,
+      groups:groups,groupMembers:groupMembers,groupLast:groupLast,groupUnread:groupUnread,
+      stories:(stories||[]).slice(0,100),
+      posts:(typeof posts!=='undefined'?posts:[]).slice(0,60),
+      postLikes:(typeof postLikes!=='undefined'?postLikes:{}),
+      postComments:(typeof postComments!=='undefined'?postComments:{})
+    };
+  }
+  function saveSnapshotNow(){
+    if(!me||!snapshotReady) return;
+    if(!Object.keys(users).length && !requests.length) return; /* khali data diye valo cache muche felo na */
+    var snap=buildSnapshot(); if(!snap) return;
+    try{ localStorage.setItem(snapshotKey(),JSON.stringify(snap)); }
+    catch(e){
+      /* jayga kom hole post bad diye abar try */
+      try{ var slim=Object.assign({},snap,{posts:[],postComments:{}});
+        localStorage.setItem(snapshotKey(),JSON.stringify(slim)); }catch(e2){}
+    }
+    idbKvPut(snapshotKey(),snap);
+  }
+  function scheduleSnapshot(){
+    if(!me||!snapshotReady) return;
+    clearTimeout(snapshotTimer);
+    snapshotTimer=setTimeout(saveSnapshotNow,900);
+  }
+  function applySnapshot(snap){
+    if(!snap||!me||!snap.me||snap.me.id!==me.id) return false;
+    if(snap.me.avatar_url&&!me.avatar_url) me.avatar_url=snap.me.avatar_url;
+    if(snap.me.cover_url&&!me.cover_url) me.cover_url=snap.me.cover_url;
+    if(snap.me.bio&&!me.bio) me.bio=snap.me.bio;
+    users=snap.users||{}; requests=snap.requests||[];
+    lastMsg=snap.lastMsg||{}; unread=snap.unread||{};
+    groups=snap.groups||[]; groupMembers=snap.groupMembers||{};
+    groupLast=snap.groupLast||{}; groupUnread=snap.groupUnread||{};
+    stories=snap.stories||[];
+    if(typeof posts!=='undefined'){ posts=snap.posts||[]; postLikes=snap.postLikes||{}; postComments=snap.postComments||{}; }
+    rebuildFriends();
+    setAvatarEl(myAvatar,me);
+    renderList();
+    if(typeof renderSocial==='function') renderSocial();
+    return true;
+  }
+  function restoreSnapshot(){
+    if(!me) return;
+    var restored=false;
+    try{
+      var raw=localStorage.getItem(snapshotKey());
+      if(raw) restored=applySnapshot(JSON.parse(raw));
+    }catch(e){}
+    if(!restored){
+      idbKvGet(snapshotKey()).then(function(snap){
+        if(me&&snap&&!Object.keys(users).length) applySnapshot(snap);
+      });
+    }
+  }
+  /* phone cache jeno browser nije theke muche na fele */
+  function requestPersistentStorage(){
+    try{
+      if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(function(){});
+    }catch(e){}
+  }
+
+  /* ================= chobi/video cache (profile/cover/post/story) =================
+     Chat file-er moto profile pic, cover, post photo, story photo/video —
+     sob URL-er blob IndexedDB-te save hoy. Porer bar cache thekei cholbe,
+     net na thakleo dekhabe. */
+  var urlBlobCache={}, urlCacheQueue=[], urlCacheBusy=false, prefetchSeen={};
+  function cacheUrlBlob(url){
+    url=safeUrl(url); /* sudhu Supabase storage / Google profile chobi — onno host fetch hobe na */
+    if(!url||!/^https?:\/\//i.test(url)) return Promise.resolve(null);
+    if(urlBlobCache[url]) return urlBlobCache[url];
+    urlBlobCache[url]=idbGet(url).then(function(rec){
+      if(rec&&rec.blob){ try{ return URL.createObjectURL(rec.blob); }catch(e){ return null; } }
+      return fetch(url).then(function(res){
+        if(!res.ok) throw new Error('fetch '+res.status);
+        return res.blob();
+      }).then(function(blob){
+        if(!blob||!blob.size) return null;
+        return idbPut({key:url,room:'__media__',ts:Date.now(),kind:'url',
+          file_url:url,file_name:'',text:'',size:blob.size,type:blob.type,
+          blob:blob,cachedAt:Date.now()}).then(function(){
+          try{ return URL.createObjectURL(blob); }catch(e){ return null; }
+        });
+      });
+    }).catch(function(){ return null; });
+    return urlBlobCache[url];
+  }
+  function queueCacheUrl(url){
+    if(!url||prefetchSeen[url]) return;
+    prefetchSeen[url]=true;
+    urlCacheQueue.push(url);
+    pumpUrlCache();
+  }
+  function pumpUrlCache(){
+    if(urlCacheBusy) return;
+    var url=urlCacheQueue.shift();
+    if(!url) return;
+    urlCacheBusy=true;
+    cacheUrlBlob(url).then(function(){ urlCacheBusy=false; pumpUrlCache(); },
+                             function(){ urlCacheBusy=false; pumpUrlCache(); });
+  }
+  function prefetchKnownMedia(){
+    if(!me) return;
+    Object.keys(users).slice(0,200).forEach(function(id){
+      var u=users[id];
+      if(u.avatar_url) queueCacheUrl(u.avatar_url);
+      if(u.cover_url) queueCacheUrl(u.cover_url);
+    });
+    (stories||[]).slice(0,50).forEach(function(st){ if(st.file_url) queueCacheUrl(st.file_url); });
+    if(typeof posts!=='undefined') (posts||[]).slice(0,30).forEach(function(po){ if(po.file_url) queueCacheUrl(po.file_url); });
+    (groups||[]).forEach(function(g){ if(g.photo_url) queueCacheUrl(g.photo_url); });
+  }
+  var prefetchTimer=null;
+  function scheduleMediaPrefetch(){
+    clearTimeout(prefetchTimer);
+    prefetchTimer=setTimeout(prefetchKnownMedia,1200);
+  }
+  /* page-e jekhane chobi/video dekhabe, cache theke chalao */
+  function hydrateMediaEls(){
+    [].slice.call(document.querySelectorAll('img[src^="http"],video[src^="http"]')).forEach(function(el){
+      if(el.dataset.cacheTried) return;
+      el.dataset.cacheTried='1';
+      var orig=el.getAttribute('src');
+      cacheUrlBlob(orig).then(function(blobUrl){
+        if(!blobUrl||!el.isConnected) return;
+        if(el.tagName==='VIDEO'&&!el.paused&&el.readyState>=2) return; /* cholte thaka video thamio na, cache hoye gese */
+        if(el.getAttribute('src')===orig) el.src=blobUrl;
+      });
+    });
+    [].slice.call(document.querySelectorAll('.cover')).forEach(function(el){
+      if(el.dataset.cacheTried) return;
+      var m=/url\(["']?(https?:[^"')]+)["']?\)/.exec(el.style.backgroundImage||'');
+      if(!m) return;
+      el.dataset.cacheTried='1';
+      cacheUrlBlob(m[1]).then(function(blobUrl){
+        if(blobUrl&&el.isConnected) el.style.backgroundImage='url("'+blobUrl+'")';
+      });
+    });
+  }
+  var hydrateTimer=null;
+  function scheduleHydrate(){
+    clearTimeout(hydrateTimer);
+    hydrateTimer=setTimeout(hydrateMediaEls,250);
+  }
+  try{
+    new MutationObserver(scheduleHydrate).observe(document.body,{childList:true,subtree:true});
+  }catch(e){}
+
+  /* ================= notification (message + call) =================
+     Permission dile: app background-e thakleo message notification
+     ashbe, call ashle jore ringtone + vibration + notification.
+     Note: APK WebView-te web Notification API nao thakte pare — tokhon
+     app khola thakle ringtone/vibration/toast-i alert; phone-er app
+     settings theke notification allow kore rakhte hobe. Asol background
+     push-er jonno native push (FCM) lagbe, web page diye hobe na. */
+  var notifiedIds={};
+  function notifSupported(){ return typeof window!=='undefined'&&'Notification' in window; }
+  function updateNotifBanner(){
+    var b=$('notifBanner'); if(!b) return;
+    var dismissed=false;
+    try{ dismissed=localStorage.getItem('sohol-chat-notif-banner-x')==='1'; }catch(e){}
+    if(dismissed||!me){ b.hidden=true; return; }
+    if(notifSupported()&&Notification.permission==='granted'){ b.hidden=true; return; }
+    b.hidden=false;
+  }
+  function ensureNotifPermission(){
+    if(!notifSupported()){
+      toast('🔔 Ei app/browser-e notification permission nai broh. Phone Settings → Apps → Sohol Chat → Notifications allow koro, ar app khola thakle call-e ringtone bajbei 📞');
+      return Promise.resolve('unsupported');
+    }
+    if(Notification.permission==='granted'){
+      updateNotifBanner();
+      toast('🔔 Notification on ache broh! Call/message ashle alert paba.');
+      return Promise.resolve('granted');
+    }
+    if(Notification.permission==='denied'){
+      toast('🔔 Notification block kora ache broh 😢 Browser/phone Settings theke Sohol Chat-er notification Allow koro.');
+      return Promise.resolve('denied');
+    }
+    return Notification.requestPermission().then(function(p){
+      updateNotifBanner();
+      if(p==='granted') toast('🔔 Notification on hoye gese broh! Call ashle phone bajbe, message ashle alert ashbe 🎉');
+      else toast('🔔 Notification on holo na broh 😢 Call/message alert pete Allow korte hobe.');
+      return p;
+    }).catch(function(){ return 'denied'; });
+  }
+  function showSystemNotification(title,body,tag,opts){
+    opts=opts||{};
+    if(!notifSupported()||Notification.permission!=='granted') return null;
+    try{
+      var n=new Notification(title,{
+        body:body||'',tag:tag||'sohol-chat',renotify:true,
+        icon:'data:image/png;base64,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',badge:'data:image/png;base64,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',
+        vibrate:opts.vibrate||[160,80,160],
+        requireInteraction:!!opts.requireInteraction
+      });
+      n.onclick=function(){
+        try{ window.focus(); }catch(e){}
+        n.close();
+        if(opts.partnerId&&users[opts.partnerId]) openChat(users[opts.partnerId]);
+        else if(opts.groupId){ var g=groupById(opts.groupId); if(g) openGroup(g); }
+        else if(opts.requests) setTab('requests');
+      };
+      return n;
+    }catch(e){ return null; }
+  }
+  function totalUnread(){
+    var t=0;
+    Object.keys(unread).forEach(function(k){ t+=unread[k]||0; });
+    Object.keys(groupUnread).forEach(function(k){ t+=groupUnread[k]||0; });
+    return t;
+  }
+  function updateTitleBadge(){
+    if(call&&call.dir==='in'&&call.state==='ringing') return; /* call title thakuk */
+    var t=totalUnread();
+    document.title=t>0?'('+t+') Sohol Chat':'Sohol Chat';
+  }
+  function notifyIncomingMessage(title,body,tag,opts,dedupeKey){
+    if(dedupeKey){
+      if(notifiedIds[dedupeKey]) return;
+      notifiedIds[dedupeKey]=Date.now();
+      Object.keys(notifiedIds).forEach(function(k){
+        if(Date.now()-notifiedIds[k]>300000) delete notifiedIds[k];
+      });
+    }
+    if(navigator.vibrate){ try{ navigator.vibrate([140,70,140]); }catch(e){} }
+    showSystemNotification(title,body,tag,opts);
+    updateTitleBadge();
+  }
+  /* prothom tap-ei audio unlock — na hole background-e ringtone bajbe na */
+  function unlockAudio(){
+    try{
+      if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state==='suspended') audioCtx.resume();
+    }catch(e){}
+  }
+  document.addEventListener('pointerdown',unlockAudio);
+  document.addEventListener('keydown',unlockAudio);
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='visible'){
+      unlockAudio();
+      updateTitleBadge();
+      if(call&&call.dir==='in'&&call.state==='ringing') startRing(true); /* fire ashle abar jore ring */
+    }
+  });
+  window.addEventListener('pagehide',function(){ saveSnapshotNow(); });
+
   function fetchDm(build){
     return build('id,room,sender,receiver,text,ts,kind,file_url,file_name').then(function(res){
       if(res.error && /kind|file_url|file_name|column/i.test(res.error.message||'')){
@@ -1686,16 +2061,21 @@
   }
   function startRing(incoming){
     stopRing();
+    unlockAudio();
     var pattern=function(){
       if(incoming){
-        toneAt(880,0,0.35,0.14); toneAt(1174.66,0.38,0.35,0.14); toneAt(880,0.76,0.35,0.12);
-        if(navigator.vibrate){ try{ navigator.vibrate([350,150,350]); }catch(e){} }
+        /* jore ringtone: phone bajbe bujha jabe emon volume + harmonic */
+        toneAt(880,0,0.42,0.5); toneAt(1318.5,0,0.42,0.22);
+        toneAt(1174.66,0.46,0.42,0.5); toneAt(1760,0.46,0.42,0.22);
+        toneAt(880,0.92,0.42,0.5); toneAt(1318.5,0.92,0.42,0.22);
+        toneAt(1174.66,1.38,0.42,0.45);
+        if(navigator.vibrate){ try{ navigator.vibrate([550,200,550,200,750]); }catch(e){} }
       }else{
-        toneAt(440,0,1,0.032); toneAt(480,0,1,0.032);
+        toneAt(440,0,1,0.05); toneAt(480,0,1,0.05);
       }
     };
     pattern();
-    ringInt=setInterval(pattern,incoming?2200:3200);
+    ringInt=setInterval(pattern,incoming?2100:3200);
   }
   function stopRing(){
     if(ringInt) clearInterval(ringInt);
@@ -2069,13 +2449,12 @@
     call=c; renderCall(); startRing(true);
     setupPC(c); /* ring howar somoyei ICE gathering shuru, accept-e fast connect */
     document.title='📞 '+peerLabel(c)+' call kortese…';
-    if(window.Notification&&Notification.permission==='granted'&&document.hidden){
-      try{
-        c.notif=new Notification(peerLabel(c)+' call kortese 📞',
-          {body:(c.kind==='video'?'Video':'Voice')+' call — Sohol Chat khule accept koro',tag:'sohol-call'});
-        c.notif.onclick=function(){ window.focus(); c.notif.close(); };
-      }catch(e){}
-    }
+    /* app background-e thakuk ba samne — call notification ashbei,
+       ringtone + vibration startRing() thekei cholche */
+    c.notif=showSystemNotification(peerLabel(c)+' call kortese 📞',
+      (c.kind==='video'?'Video':'Voice')+' call — Sohol Chat khule accept koro',
+      'sohol-call',{requireInteraction:true,vibrate:[550,200,550,200,750],partnerId:c.peerId});
+    if(navigator.vibrate){ try{ navigator.vibrate([550,200,550,200,750]); }catch(e){} }
     c.ringTimeout=setTimeout(function(){
       if(call===c&&c.state==='ringing'){
         finishCall(c,'📞 Missed call: '+peerLabel(c),null);
@@ -2543,6 +2922,11 @@
     toast(isNew ? 'Welcome broh! 🎉 Account banano hoye gese. Discover theke friend request pathao!' : 'Welcome back, '+me.name+'! 👋');
   }
 
+  $('notifOnBtn').addEventListener('click',function(){ unlockAudio(); ensureNotifPermission(); });
+  $('notifXBtn').addEventListener('click',function(){
+    try{ localStorage.setItem('sohol-chat-notif-banner-x','1'); }catch(e){}
+    updateNotifBanner();
+  });
   $('logoutBtn').addEventListener('click',function(){
     endCallForLogout();
     teardownCallChannels();
@@ -2555,6 +2939,7 @@
       groups=[]; groupMembers={}; groupLast={}; groupUnread={}; activeGroup=null; groupsOk=null; groupTyping=null;
       requests=[]; friends={}; tab='chats'; stories=[]; updateAdminVisibility(); posts=[]; postLikes={}; postComments={}; postsOk=null; profileUid=null; socialStack=[]; setView('chats'); closeStory(); closeSheet();
       document.body.classList.remove('chat-open');
+      document.title='Sohol Chat'; updateNotifBanner();
       appView.hidden=true; authView.hidden=false;
       clearPin(); authError.classList.remove('show');
       nameInput.focus();
@@ -2577,9 +2962,17 @@
     myAvatar.style.background=gradFor(me.id);
     loadPrefs(); loadReadTs(); updateAdminVisibility(); resolveAdmin();
     requests=[]; friends={}; friendsLoaded=false; searchInput.value=''; globalHits=[];
+    snapshotReady=false;
     setTab('chats');
     setConn('Connecting…','');
     chatList.innerHTML=skeletonHTML();
+    /* cache theke sathe sathe list/profile dekhabe, fresh data pore ashbe */
+    restoreSnapshot();
+    snapshotReady=true;
+    requestPersistentStorage();
+    updateNotifBanner();
+    scheduleMediaPrefetch();
+    scheduleHydrate();
     setAvatarEl(myAvatar,me);
     groups=[]; groupMembers={}; groupLast={}; groupUnread={}; activeGroup=null; groupsOk=null; loadGroupReadTs(); activeAI=null; aiHistFor=null; loadAIHistories();
     subscribe(); /* realtime + call channel shobar age — call jeno deri na hoy */
@@ -2805,6 +3198,8 @@
           if(!users[fromId]) refreshSocial();
           toast('📩 '+who+' friend request pathaise! Tap kore Requests dekho.','__requests__');
           pop(760);
+          notifyIncomingMessage('📩 Friend request',who+' friend request pathaise!',
+            'sohol-request',{requests:true},'req:'+(p.new&&p.new.id));
         })
       .on('postgres_changes',
         {event:'INSERT',schema:'public',table:'friend_requests',filter:'from_id=eq.'+me.id},
@@ -2994,6 +3389,14 @@
       var senderName=users[pid]?displayName(users[pid]):'Keu ekjon';
       if(!prefs.mute[pid]&&!prefs.block[pid]){ toast('💬 '+senderName+': '+String(previewFor(m)).slice(0,60),pid); pop(520); }
       if(!users[pid]) loadData();
+    }
+    /* message notification: chat khola na thakle ba app background-e thakle */
+    if(!prefs.mute[pid]&&!prefs.block[pid]&&(document.hidden||!viewing)){
+      notifyIncomingMessage('💬 '+(users[pid]?displayName(users[pid]):'Notun message'),
+        String(previewFor(m)).slice(0,120),'sohol-msg-'+pid,
+        {partnerId:pid},'dm:'+(m.id!=null?m.id:(pid+':'+m.ts)));
+    }else{
+      updateTitleBadge();
     }
     renderList();
   }
@@ -3810,12 +4213,14 @@
     return '<div class="person-row">'+avatarHTML(u,56)
       +'<span class="row-main"><span class="row-top"><span class="row-name" data-profile="'+esc(u.id)+'" title="Profile dekho">'+esc(displayName(u))+'</span></span>'
       +'<span class="row-bottom"><span class="row-preview">'+esc(sub)+'</span></span></span>'
-      +'<span class="person-actions"><button type="button" class="act-btn" data-profile="'+esc(u.id)+'">👤 Profile</button>'+actionsHTML+'</span></div>';
+      +'<span class="person-actions"><button type="button" class="act-btn" data-profile="'+esc(u.id)+'" aria-label="Profile dekho" title="Profile dekho">👤<span class="act-label"> Profile</span></button>'+actionsHTML+'</span></div>';
   }
   function matches(u,q){ return !q || u.name.toLowerCase().indexOf(q)>-1 || displayName(u).toLowerCase().indexOf(q)>-1; }
 
   function renderList(){
     if(!me) return;
+    scheduleSnapshot();
+    scheduleMediaPrefetch();
     renderStories();
     if(typeof updateNavBadge==='function') updateNavBadge();
     var scroll=chatList.scrollTop;
@@ -5359,6 +5764,15 @@
         pop(520);
       }
     }
+    if(m.sender!==me.id&&!prefs.mute['g:'+m.group_id]&&(document.hidden||!viewing)){
+      var gg=groupById(m.group_id);
+      notifyIncomingMessage('👥 '+((gg?gg.name:'Group')),
+        (users[m.sender]?displayName(users[m.sender]):'Bondhu')+': '+String(previewFor(m)).slice(0,110),
+        'sohol-group-'+m.group_id,{groupId:m.group_id},
+        'grp:'+(m.id!=null?m.id:(m.group_id+':'+m.ts)));
+    }else{
+      updateTitleBadge();
+    }
     renderList();
   }
 
@@ -5769,7 +6183,7 @@
     sb.from('stories').select('id,user_id,kind,text,file_url,ts').gt('ts',since).order('ts',{ascending:false}).limit(200)
       .then(function(res){
         if(res.error){ storiesOk=false; renderStories(); return; }
-        storiesOk=true; stories=res.data||[]; renderStories();
+        storiesOk=true; stories=res.data||[]; renderStories(); scheduleSnapshot(); scheduleMediaPrefetch();
       },function(){ storiesOk=false; renderStories(); });
   }
   function storiesByUser(){
@@ -6099,7 +6513,7 @@
         posts=(local.posts||[]).slice().sort(function(a,b){ return Number(b.ts)-Number(a.ts); });
         postLikes=local.likes||{}; postComments=local.comments||{};
       })
-      .then(function(){ postsLoading=false; renderSocial(); });
+      .then(function(){ postsLoading=false; renderSocial(); scheduleSnapshot(); scheduleMediaPrefetch(); scheduleHydrate(); });
   }
   function loadProfileFriends(uid,force){
     if(!me||!uid) return;
