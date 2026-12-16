@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Sohol Chat">
 <meta name="application-name" content="Sohol Chat">
-<meta name="app-version" content="2026.12.17-5">
+<meta name="app-version" content="2026.12.17-6">
 <meta name="description" content="Sohol Chat — bondhuder sathe private chat, group, voice/video call, story, profile ar All-in-One AI. Phone-e app hishebe install kore home screen theke kholo.">
 <link rel="canonical" href="https://m06379899-del.github.io/sohol-chat/">
 <meta property="og:url" content="https://m06379899-del.github.io/sohol-chat/">
@@ -1302,9 +1302,9 @@
      video chhoto/low-fps, prefetch bondho, message queue te rekhe
      net ashle auto pathano. APK live URL khole bole web update
      manei APK update — version check kore banner dekhai. */
-  var APP_VERSION='2026.12.17-5';
+  var APP_VERSION='2026.12.17-6';
   var LIVE_URL='https://m06379899-del.github.io/sohol-chat/';
-  var outbox=[], outboxBusy=false, outboxTimer=null;
+  var outbox=[], outboxBusy=false, outboxTimer=null, textInFlight=0, resubDelay=1200;
   function netProfile(){
     var c=navigator.connection||navigator.mozConnection||navigator.webkitConnection||null;
     var type=c?(c.effectiveType||''):'';
@@ -1328,6 +1328,57 @@
        label:'⚡ Net valo • HD quality'});
   }
   function isSlowNet(){ var t=netProfile().tier; return t==='slow'||t==='offline'; }
+  /* text sobar age: text pathano/queue thakle boro download-upload
+     pichiye jabe, jeno slow net-eo message age jay-ase. */
+  function textBusy(){ return textInFlight>0 || outbox.length>0; }
+  function withTimeout(promise,ms){
+    return Promise.race([Promise.resolve(promise),new Promise(function(_,reject){
+      setTimeout(function(){ reject(new Error('slow-net-timeout')); },ms);
+    })]);
+  }
+  /* photo upload-er age compress: slow net-e 1280px/q70, fast-e 2048px.
+     GIF/SVG/choto photo untouched; compress-e boro hole original-i jabe. */
+  function compressImageFile(file){
+    if(!file || !/^image\/(jpeg|png|webp)$/i.test(file.type||'')) return Promise.resolve(file);
+    var slow=isSlowNet(), tier=netProfile().tier;
+    if(file.size < (slow?70*1024:250*1024)) return Promise.resolve(file);
+    var maxDim=slow?1280:(tier==='medium'?1600:2048);
+    var quality=slow?0.7:(tier==='medium'?0.78:0.85);
+    var draw=function(src,w,h){
+      return new Promise(function(resolve){
+        try{
+          var scale=Math.min(1,maxDim/Math.max(w,h));
+          var cw=Math.max(1,Math.round(w*scale)), ch=Math.max(1,Math.round(h*scale));
+          var canvas=document.createElement('canvas'); canvas.width=cw; canvas.height=ch;
+          var ctx=canvas.getContext('2d');
+          ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,cw,ch);
+          ctx.drawImage(src,0,0,cw,ch);
+          if(!canvas.toBlob){ resolve(file); return; }
+          canvas.toBlob(function(blob){
+            if(!blob || blob.size>=file.size){ resolve(file); return; }
+            var ext=blob.type==='image/webp'?'webp':'jpg';
+            var name=String(file.name||'photo').replace(/\.[^.]+$/,'')+'.'+ext;
+            try{ resolve(new File([blob],name,{type:blob.type||'image/jpeg'})); }
+            catch(e){ blob.name=name; resolve(blob); }
+          },'image/webp',quality);
+        }catch(e){ resolve(file); }
+      });
+    };
+    if(window.createImageBitmap){
+      return createImageBitmap(file).then(function(bmp){
+        return draw(bmp,bmp.width,bmp.height).then(function(out){
+          if(bmp.close) bmp.close(); return out;
+        });
+      }).catch(function(){ return file; });
+    }
+    return new Promise(function(resolve){
+      var url=URL.createObjectURL(file), img=new Image();
+      img.onload=function(){ draw(img,img.naturalWidth,img.naturalHeight).then(function(out){
+        URL.revokeObjectURL(url); resolve(out); }); };
+      img.onerror=function(){ URL.revokeObjectURL(url); resolve(file); };
+      img.src=url;
+    });
+  }
   function updateNetPill(){
     var pill=document.getElementById('netPill'); if(!pill) return;
     var prof=netProfile(), q=outbox.length;
@@ -1345,7 +1396,7 @@
   }
   function checkForUpdate(){
     if(location.hostname!=='m06379899-del.github.io') return; /* preview/local-e na */
-    if(!navigator.onLine||Date.now()-updateCheckedAt<60000) return;
+    if(!navigator.onLine||isSlowNet()||textBusy()||Date.now()-updateCheckedAt<60000) return;
     updateCheckedAt=Date.now();
     fetch(LIVE_URL+'?v='+Date.now(),{cache:'no-store'}).then(function(r){
       return r.ok?r.text():'';
@@ -1450,7 +1501,7 @@
      Tai pathano/asha matroi blob ta phone-er IndexedDB cache-e
      rekhe dei — server theke delete holeo ekhan thekei cholbe.
      Message-er info-o cache-e thake, tai reload-eo dekhabe. */
-  var idbPromise=null, cacheQueue=[], cacheActive=0, cacheToastShown=false;
+  var idbPromise=null, cacheQueue=[], cacheActive=0, cacheToastShown=false, cachePumpTimer=null;
   function idbOpen(){
     if(idbPromise) return idbPromise;
     idbPromise=new Promise(function(resolve){
@@ -1567,7 +1618,12 @@
     pumpCacheQueue();
   }
   function pumpCacheQueue(){
-    while(cacheActive<2 && cacheQueue.length){
+    /* text age: message pathano/queue thakle file download pichao */
+    if(textBusy() && cacheQueue.length && !cacheQueue[0]._file){
+      if(!cachePumpTimer) cachePumpTimer=setTimeout(function(){ cachePumpTimer=null; pumpCacheQueue(); },2500);
+      return;
+    }
+    while(cacheActive<(isSlowNet()?1:2) && cacheQueue.length){
       var m=cacheQueue.shift();
       cacheActive++;
       cacheOne(m).then(function(){
@@ -1776,8 +1832,10 @@
     url=safeUrl(url); /* sudhu Supabase storage / Google profile chobi — onno host fetch hobe na */
     if(!url||!/^https?:\/\//i.test(url)) return Promise.resolve(null);
     if(urlBlobCache[url]) return urlBlobCache[url];
+    var cacheOnly=isSlowNet()||textBusy();
     urlBlobCache[url]=idbGet(url).then(function(rec){
       if(rec&&rec.blob){ try{ return URL.createObjectURL(rec.blob); }catch(e){ return null; } }
+      if(cacheOnly){ delete urlBlobCache[url]; return null; } /* slow net-e chobi download text-er bandwidth khabe na */
       return fetch(url).then(function(res){
         if(!res.ok) throw new Error('fetch '+res.status);
         return res.blob();
@@ -1810,7 +1868,7 @@
     if(!me) return;
     /* slow net-e prefetch bondho — bandwidth sudhu chat/call-er jonno.
        Cache-e ja ache seta cache-first cholbei, notun download na. */
-    if(isSlowNet()) return;
+    if(isSlowNet()||textBusy()) return;
     Object.keys(users).slice(0,200).forEach(function(id){
       var u=users[id];
       if(u.avatar_url) queueCacheUrl(u.avatar_url);
@@ -3503,9 +3561,12 @@
       if(typeof view!=='undefined' && view!=='chats' && typeof renderSocial==='function') renderSocial();
     });
   }
+  var lastTouchAt=0;
   function touchLastSeen(){
     if(!sb||!me||!lastSeenOk) return;
     var now=Date.now();
+    if(isSlowNet() && now-lastTouchAt<110000) return; /* slow net-e last-seen write kom */
+    lastTouchAt=now;
     if(users[me.id]) users[me.id].last_seen=now;
     sb.from('profiles').update({last_seen:now}).eq('id',me.id).then(function(res){
       if(res.error && /last_seen|column/i.test(res.error.message||'')) lastSeenOk=false;
@@ -3516,8 +3577,14 @@
   document.addEventListener('visibilitychange',function(){
     if(document.visibilityState==='hidden') touchLastSeen();
     else if(me){
-      touchLastSeen(); refreshSocial(); loadStories();
-      if(typeof loadPosts==='function') loadPosts();
+      touchLastSeen(); refreshSocial(); scheduleFlush(500);
+      if(isSlowNet()){
+        setTimeout(function(){ if(me) loadStories(); },5000);
+        setTimeout(function(){ if(me&&typeof loadPosts==='function') loadPosts(); },9000);
+      }else{
+        loadStories();
+        if(typeof loadPosts==='function') loadPosts();
+      }
       if(partner&&lastMsg[partner.id]) broadcast('read',{from:me.id,to:partner.id,ts:lastMsg[partner.id].ts});
     }
   });
@@ -3529,7 +3596,10 @@
     socialTimer=setTimeout(function(){
       if(!me) return;
       loadProfiles().then(loadRequests).catch(function(){});
-      if(groupsOk!==false) loadGroups();
+      if(groupsOk!==false){
+        if(isSlowNet()) setTimeout(function(){ if(me) loadGroups(); },8000);
+        else loadGroups();
+      }
     },250);
   }
 
@@ -3552,7 +3622,7 @@
         return fetchDm(function(cols){
           return sb.from('dm2').select(cols)
             .or('sender.eq.'+me.id+',receiver.eq.'+me.id)
-            .order('ts',{ascending:false}).limit(600);
+            .order('ts',{ascending:false}).limit(isSlowNet()?200:600);
         });
       })
       .then(function(res){
@@ -3821,7 +3891,7 @@
       })
       .subscribe(function(status){
         if(status==='SUBSCRIBED'){
-          realtimeLive=true;
+          realtimeLive=true; resubDelay=1200;
           setConn('● Live','live');
           flushOutbox();
           try{ channel.track({name:me.name,uid:me.id}); }catch(e){}
@@ -3829,9 +3899,15 @@
           subscribeCallChannel();
           pollCallSignals(); /* disconnect-e miss howa call dhoro */
           refreshSocial(); /* catch anything missed while disconnected */
-          loadStories();
-          if(groupsOk!==false) loadGroups();
-          if(typeof loadPosts==='function') loadPosts(true);
+          if(isSlowNet()){ /* slow net-e sob eksathe na — message age, baki pore */
+            setTimeout(function(){ if(me) loadStories(); },6000);
+            setTimeout(function(){ if(me&&groupsOk!==false) loadGroups(); },9000);
+            setTimeout(function(){ if(me&&typeof loadPosts==='function') loadPosts(true); },12000);
+          }else{
+            loadStories();
+            if(groupsOk!==false) loadGroups();
+            if(typeof loadPosts==='function') loadPosts(true);
+          }
         }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
           realtimeLive=false;
           setConn('● Reconnecting…','error');
@@ -3841,34 +3917,18 @@
             if(channel && sb){ try{ sb.removeChannel(channel); }catch(e){} }
             channel=null; subscribed=false;
             subscribe();
-          },1200);
+          },resubDelay);
+          resubDelay=Math.min(30000,resubDelay*2); /* slow net-e reconnect churn kom */
         }
       });
   }
-  /* INSTANT safety net: proti 2 second-e check.
-     Realtime down thakle sob kichu poll-e ashe (friend request, message,
-     post, story, group); realtime up thakle 10s-e ekbar friend reconcile
-     + mora channel/table auto-retry. Reload kokhonoi lage na. */
-  setInterval(function(){
-    if(!me || !sb || document.hidden) return;
-    pollTick++;
-    if(pollTick%5===0){
-      if(groupsOk===false) loadGroups();
-      if(postsOk===false && typeof loadPosts==='function') loadPosts(true);
-      if(storiesOk===false) loadStories();
-      if(!groupChannel && groupsOk===true && typeof subscribeGroups==='function') subscribeGroups();
-      if(typeof storyChannel!=='undefined' && !storyChannel && typeof subscribeStories==='function') subscribeStories();
-      if(typeof postsChannel!=='undefined' && !postsChannel && postsOk===true && typeof subscribePosts==='function') subscribePosts();
-    }
-    if(realtimeLive){
-      if(pollTick%5===0) loadRequests().catch(function(){});
-      return;
-    }
-    if(pollBusy) return;
-    pollBusy=true;
-    var jobs=[loadRequests().catch(function(){})];
-    if(pollTick%3===1) jobs.push(loadProfiles().catch(function(){}));
-    jobs.push(fetchDm(function(cols){ return sb.from('dm2').select(cols).or('sender.eq.'+me.id+',receiver.eq.'+me.id).order('ts',{ascending:false}).limit(30); })
+  /* Lightweight poll: realtime-i main poth. Realtime down hole
+     sudhu halka message poll ghono (limit 15), baki sob
+     (profile/story/post/group) onek kom — slow net-e bandwidth
+     jeno message send/receive-ei jay. */
+  function pollRecentMessages(){
+    var jobs=[];
+    jobs.push(fetchDm(function(cols){ return sb.from('dm2').select(cols).or('sender.eq.'+me.id+',receiver.eq.'+me.id).order('ts',{ascending:false}).limit(15); })
       .then(function(res){ (res.data||[]).slice().reverse().forEach(function(m){
         if(isCallSignalRow(m)){ if(m.receiver===me.id) handleSignalRow(m); return; }
         var pid=m.sender===me.id?m.receiver:m.sender;
@@ -3880,18 +3940,48 @@
           msgs.push(m); renderMessage(m,false,false);
         }
       }); }).catch(function(){}));
-    loadStories();
-    if(groupsOk) loadGroups();
-    if(typeof loadPosts==='function') loadPosts(true);
     if(groupsOk&&activeGroup){
       var gid=activeGroup.id;
       jobs.push(sb.from('group_messages').select('id,group_id,sender,text,kind,file_url,file_name,ts')
-        .eq('group_id',gid).order('ts',{ascending:false}).limit(30)
+        .eq('group_id',gid).order('ts',{ascending:false}).limit(15)
         .then(function(res){
           if(!activeGroup||String(activeGroup.id)!==String(gid)) return;
           (res.data||[]).slice().reverse().forEach(function(m){ onGroupMessage(m); });
         },function(){}));
     }
+    return Promise.all(jobs);
+  }
+  setInterval(function(){
+    if(!me || !sb || document.hidden || !navigator.onLine) return;
+    pollTick++;
+    var slow=isSlowNet();
+    if(pollTick%15===0){
+      if(groupsOk===false) loadGroups();
+      if(postsOk===false && typeof loadPosts==='function') loadPosts(true);
+      if(storiesOk===false) loadStories();
+      if(!groupChannel && groupsOk===true && typeof subscribeGroups==='function') subscribeGroups();
+      if(typeof storyChannel!=='undefined' && !storyChannel && typeof subscribeStories==='function') subscribeStories();
+      if(typeof postsChannel!=='undefined' && !postsChannel && postsOk===true && typeof subscribePosts==='function') subscribePosts();
+    }
+    if(realtimeLive){
+      if(pollTick%(slow?15:5)===0) loadRequests().catch(function(){});
+      /* zombie socket holeo 30s-e ekbar halka message reconcile */
+      if(pollTick%15===7 && !pollBusy){
+        pollBusy=true;
+        pollRecentMessages().then(function(){ pollBusy=false; },function(){ pollBusy=false; });
+      }
+      return;
+    }
+    if(pollBusy) return;
+    /* slow net-e message poll 4s por por, fast-e 2s — query halka */
+    if(slow && pollTick%2===1 && pollTick>1) return;
+    pollBusy=true;
+    var jobs=[pollRecentMessages()];
+    if(pollTick%5===0) jobs.push(loadRequests().catch(function(){}));
+    if(pollTick%15===3) jobs.push(loadProfiles().catch(function(){}));
+    if(pollTick%15===6) loadStories();
+    if(pollTick%15===9 && groupsOk) loadGroups();
+    if(pollTick%15===12 && typeof loadPosts==='function') loadPosts(true);
     Promise.all(jobs).then(function(){ pollBusy=false; },function(){ pollBusy=false; });
   },2000);
   function broadcast(event,payload){
@@ -3920,6 +4010,7 @@
       if(m.id==null || !seenIds[m.id]){
         msgs.push(m);
         renderMessage(m,false,false);
+        scheduleChatCache();
       }
       markRead(pid,Number(m.ts));
       broadcast('read',{from:me.id,to:pid,ts:Number(m.ts)});
@@ -3947,7 +4038,7 @@
     lastMsg[pid]={text:previewFor(m),ts:Number(m.ts),sender:m.sender};
     if(partner&&partner.id===pid&&m.room===room){
       var exists=msgs.some(function(x){ return (m.id!=null&&x.id===m.id)||Number(x.ts)===Number(m.ts); });
-      if(!exists){ msgs.push(m); renderMessage(m,false,false); }
+      if(!exists){ msgs.push(m); renderMessage(m,false,false); scheduleChatCache(); }
     }
     renderList();
   }
@@ -5415,9 +5506,14 @@
     var token=++loadToken;
     var myRoom=room, myPartner=partner;
     msgs=[]; oldestTs=null; hasMore=false; loadingOlder=false;
-    messagesEl.innerHTML='<div class="chat-welcome"><p><span class="spinner"></span>Message load hocche…</p></div>';
     seenLine.textContent='';
     resetRenderState();
+    var cachedRows=loadChatCache(myRoom);
+    if(cachedRows.length){
+      msgs=cachedRows; rebuildMessages(); scrollBottom(); /* cache-first */
+    }else{
+      messagesEl.innerHTML='<div class="chat-welcome"><p><span class="spinner"></span>Message load hocche…</p></div>';
+    }
     if(!sb) return;
     /* private room only: room = sorted pair of the two user ids */
     fetchDm(function(cols){
@@ -5433,7 +5529,12 @@
         return mergeCachedMedia(rows,myRoom).then(function(merged){
         if(token!==loadToken || !partner || partner.id!==myPartner.id) return;
         rows=merged;
+        /* load-er majhe pathano optimistic message hariye jabe na */
+        var keepPending=msgs.filter(function(m){ return m._pending||m._failed; });
         msgs=rows;
+        keepPending.forEach(function(m){
+          if(!msgs.some(function(x){ return Number(x.ts)===Number(m.ts)&&x.sender===m.sender; })) msgs.push(m);
+        });
         rebuildMessages();
         if(!rows.length){
           messagesEl.innerHTML='<div class="chat-welcome">'
@@ -5454,6 +5555,7 @@
       })
       .catch(function(){
         if(token!==loadToken) return;
+        if(msgs.length){ toast('🐢 Net slow broh — cache-er message dekhacche, fresh ashle update hobe'); return; }
         messagesEl.innerHTML='<div class="chat-welcome"><h4>😢 Load hoy ni</h4>'
           +'<p>Internet check kore chat ta abar kholo broh.</p></div>';
       });
@@ -5518,6 +5620,7 @@
     if(keepTyping) showTypingBubble();
     if(activeAI&&activeAI.isAllInOne&&aiPending[activeAI.id]) showAITypingBubbles(activeAI);
     updateSeenLine();
+    scheduleChatCache();
   }
 
   function renderMessage(m,isPending,noScroll){
@@ -5836,7 +5939,6 @@
     if(activeAI){ sendAIText(text); return; }
     if((!partner&&!activeGroup) || !text.trim()) return;
     if(partner&&prefs.block[partner.id]){ toast('🚫 Block kora ache broh. Chat options theke unblock koro.'); return; }
-    if(!sb){ toast('Connection nai broh, ektu pore abar try koro'); return; }
     var finalText=text.trim();
     if(replyTo){ finalText='[[reply:'+String(replyTo).slice(0,140).replace(/\]\]/g,']')+']]\n'+finalText; replyTo=null; updateReplyBar(); }
     var msg=activeGroup
@@ -5878,6 +5980,57 @@
     updateNetPill();
     if(outbox.length) setTimeout(flushOutbox,1500);
   }
+  /* ---- chat cache-first: prottek room-er sesh 60 message phone-e
+     save thake. Chat khulle cache theke sathe sathe dekhabe,
+     fresh data background-e eshe merge hobe. Slow/offline-eo
+     ager kotha pora jabe, spinner-e atke thakbe na. ---- */
+  var chatCacheTimer=null;
+  function chatCacheKey(r){ return me?'sohol-chat-msgs-'+me.id+'-'+r:''; }
+  function slimMsg(m){
+    return {id:(m.id==null?null:m.id),room:m.room,sender:m.sender,
+      receiver:m.receiver||null,group_id:m.group_id||null,text:m.text||'',
+      ts:Number(m.ts),kind:m.kind||'text',file_url:m.file_url||'',
+      file_name:m.file_name||''};
+  }
+  function saveChatCache(roomAt,rowsAt){
+    if(!me) return;
+    var r=roomAt||room;
+    if(!r) return;
+    var rows=rowsAt||msgs.filter(function(m){
+      return !m._pending && !m._failed && !isCallSignalRow(m);
+    }).slice(-60).map(slimMsg);
+    if(!rows.length) return;
+    try{ localStorage.setItem(chatCacheKey(r),JSON.stringify(rows)); }
+    catch(e){
+      try{ localStorage.setItem(chatCacheKey(r),JSON.stringify(rows.slice(-25))); }catch(e2){}
+    }
+    /* purono room cache prune — max 25 room */
+    try{
+      var idxKey='sohol-chat-msgs-idx-'+me.id;
+      var idx=JSON.parse(localStorage.getItem(idxKey)||'[]').filter(function(x){ return x&&x[0]!==r; });
+      idx.push([r,Date.now()]);
+      while(idx.length>25){ var drop=idx.shift(); try{ localStorage.removeItem(chatCacheKey(drop[0])); }catch(e3){} }
+      localStorage.setItem(idxKey,JSON.stringify(idx));
+    }catch(e){}
+  }
+  function scheduleChatCache(){
+    if(!me||!room||activeAI) return;
+    var r=room;
+    var rows=msgs.filter(function(m){
+      return !m._pending && !m._failed && !isCallSignalRow(m);
+    }).slice(-60).map(slimMsg);
+    clearTimeout(chatCacheTimer);
+    chatCacheTimer=setTimeout(function(){ saveChatCache(r,rows); },800);
+  }
+  function loadChatCache(r){
+    if(!me||!r) return [];
+    try{
+      var rows=JSON.parse(localStorage.getItem(chatCacheKey(r))||'[]');
+      if(!Array.isArray(rows)) return [];
+      return rows.filter(function(m){ return m&&m.ts&&m.sender&&!isCallSignalRow(m); })
+        .map(function(m){ m._fromChatCache=true; return m; });
+    }catch(e){ return []; }
+  }
   function queueMessage(msg,silent){
     msg._pending=true; msg._failed=false; msg._queued=true;
     if(!outbox.some(function(m){ return Number(m.ts)===Number(msg.ts)&&m.sender===msg.sender; }))
@@ -5885,7 +6038,7 @@
     saveOutbox();
     refreshBubble(msg);
     if(!silent) toast('⏳ Net slow/offline broh — message queue te ache, net ashle auto jabe');
-    scheduleFlush(2500);
+    scheduleFlush(outboxBackoff(msg._tries));
   }
   function dequeueMessage(msg){
     outbox=outbox.filter(function(m){
@@ -5895,8 +6048,11 @@
     saveOutbox();
   }
   function scheduleFlush(delay){
-    if(outboxTimer) return;
+    clearTimeout(outboxTimer);
     outboxTimer=setTimeout(function(){ outboxTimer=null; flushOutbox(); },delay||3000);
+  }
+  function outboxBackoff(tries){
+    return Math.min(45000,2000*Math.pow(2,Math.min(5,tries||0)))+Math.floor(Math.random()*800);
   }
   function flushOutbox(){
     if(outboxBusy||!me||!sb||!navigator.onLine||!outbox.length) return;
@@ -5905,42 +6061,55 @@
     deliver(msg,true).then(function(ok){
       outboxBusy=false;
       if(ok&&outbox.length) flushOutbox();
-      else if(outbox.length) scheduleFlush(Math.min(30000,3000*Math.pow(2,Math.min(4,msg._tries||0))));
+      else if(outbox.length) scheduleFlush(outboxBackoff(msg._tries));
     });
   }
   function deliver(msg,fromQueue){
     var kind=msg.kind||'text';
-    if(kind==='text'&&!navigator.onLine){ queueMessage(msg,fromQueue); return Promise.resolve(false); }
+    if(kind==='text'&&(!navigator.onLine||!sb)){ queueMessage(msg,fromQueue); return Promise.resolve(false); }
     msg._pending=true; msg._failed=false;
     refreshBubble(msg);
+    if(kind==='text') textInFlight++;
     var uploadStep=Promise.resolve();
     if((kind==='file'||kind==='voice') && msg._file && !msg.file_url){
       uploadName.textContent=(kind==='voice'?'🎤 Voice upload hocche…':'📤 '+(msg.file_name||'File')+' upload hocche…');
       uploadBar.classList.add('show');
-      var safeName=String(msg.file_name||'file').replace(/[^\w.\-]+/g,'_').slice(-80);
-      var path=me.id+'/'+msg.ts+'-'+safeName;
-      uploadStep=sb.storage.from('chat-files')
-        .upload(path,msg._file,{contentType:msg._file.type||'application/octet-stream',upsert:false})
-        .then(function(res){
-          if(res.error) throw res.error;
-          var pub=sb.storage.from('chat-files').getPublicUrl(path);
-          msg.file_url=pub&&pub.data?pub.data.publicUrl:'';
-          if(!msg.file_url) throw new Error('no public url');
-        });
+      /* text age: queue-r text na gele boro file upload shuru na (max 15s) */
+      var waitText=function(waited){
+        if(!outbox.length || !navigator.onLine || waited>=15000) return Promise.resolve();
+        return new Promise(function(r){ setTimeout(r,400); }).then(function(){ return waitText(waited+400); });
+      };
+      uploadStep=waitText(0).then(function(){
+        return kind==='file'?compressImageFile(msg._file):msg._file;
+      }).then(function(file){
+        if(file && file!==msg._file){ msg._file=file; msg._size=file.size; msg.file_name=file.name||msg.file_name; }
+        var safeName=String(msg.file_name||'file').replace(/[^\w.\-]+/g,'_').slice(-80);
+        var path=me.id+'/'+msg.ts+'-'+safeName;
+        return sb.storage.from('chat-files')
+          .upload(path,msg._file,{contentType:msg._file.type||'application/octet-stream',upsert:false})
+          .then(function(res){
+            if(res.error) throw res.error;
+            var pub=sb.storage.from('chat-files').getPublicUrl(path);
+            msg.file_url=pub&&pub.data?pub.data.publicUrl:'';
+            if(!msg.file_url) throw new Error('no public url');
+          });
+      });
     }
     /* retry-te duplicate atkate: age server-e pouche gese kina dekho */
     var dedupeStep=uploadStep;
-    if(kind==='text'&&(msg._tries||0)>0&&!msg.group_id){
+    if(kind==='text'&&(msg._tries||0)>0){
       dedupeStep=uploadStep.then(function(){
-        return sb.from('dm2').select('id').eq('room',msg.room)
-          .eq('sender',msg.sender).eq('ts',msg.ts).limit(1)
+        var q=msg.group_id
+          ? sb.from('group_messages').select('id').eq('group_id',msg.group_id)
+          : sb.from('dm2').select('id').eq('room',msg.room);
+        return q.eq('sender',msg.sender).eq('ts',msg.ts).limit(1)
           .then(function(res){
             if(res.data&&res.data.length) return {data:res.data[0],error:null,_dupe:true};
             return null;
           },function(){ return null; });
       });
     }
-    return dedupeStep.then(function(dupe){
+    var insertStep=dedupeStep.then(function(dupe){
       if(dupe) return dupe;
       if(msg.group_id){
         var gpayload={group_id:msg.group_id,sender:msg.sender,text:msg.text,ts:msg.ts,kind:kind};
@@ -5965,9 +6134,18 @@
         }
         return res;
       });
-    }).then(function(res){
+    });
+    /* slow net-e insert hang kore thakle timeout-e queue+retry —
+       message atke thakbe na, dedupe diye duplicate-o hobe na */
+    var timedStep=(kind==='text')?withTimeout(insertStep,isSlowNet()?15000:20000):insertStep;
+    var countedDone=false;
+    var uncount=function(){
+      if(kind==='text'&&!countedDone){ countedDone=true; textInFlight=Math.max(0,textInFlight-1); }
+    };
+    return timedStep.then(function(res){
       uploadBar.classList.remove('show');
       if(res.error) throw res.error;
+      uncount();
       var wasQueued=!!msg._queued;
       msg._pending=false; msg._failed=false; msg._tries=0;
       dequeueMessage(msg);
@@ -5976,16 +6154,20 @@
       else if(msg.receiver) lastMsg[msg.receiver]={text:previewFor(msg),ts:msg.ts,sender:msg.sender};
       refreshBubble(msg);
       renderList();
+      scheduleChatCache();
+      pumpCacheQueue();
       if(wasQueued&&!outbox.length) toast('✅ Queue-r message chole gese broh!');
       if(kind!=='text') ensureCached(msg);
       if(kind==='file') toast('📎 File pathano hoise! 1 ghonta por server theke delete hobe, phone cache-e thakbe 📱');
       if(kind==='voice') toast('🎤 Voice pathano hoise! 1 ghonta por server theke delete hobe, phone cache-e thakbe 📱');
       return true;
     }).catch(function(){
+      uncount();
       uploadBar.classList.remove('show');
       msg._tries=(msg._tries||0)+1;
-      if(kind==='text'&&msg._tries<10){
-        /* fail manei sesh na — queue te rekhe auto retry */
+      if(kind==='text'){
+        /* text kokhono haal chare na — persistent queue te backoff
+           diye retry choltei thakbe, net ashle auto jabe */
         queueMessage(msg,true);
         if(msg._tries===1) toast('⏳ Net slow broh — message queue te ache, auto jabe');
         return false;
@@ -6174,7 +6356,7 @@
     if(!(partner||activeGroup) || activeAI || !me) return;
     var now=Date.now();
     if(textInput.value.trim()){
-      if(now-lastTypingSent>1100){
+      if(now-lastTypingSent>(isSlowNet()?2600:1100)){
         lastTypingSent=now;
         if(activeGroup) broadcast('group-typing',{from:me.id,groupId:activeGroup.id});
         else broadcast('typing',{from:me.id,to:partner.id});
@@ -6278,7 +6460,7 @@
   window.addEventListener('online',function(){
     updateNetPill();
     toast(outbox.length?'🟢 Internet fire ashse! Queue-r message jacche…':'🟢 Internet fire ashse!');
-    flushOutbox();
+    scheduleFlush(300);
     checkForUpdate();
     /* file/voice fail thakle segulao abar try */
     msgs.filter(function(m){ return m._failed; }).forEach(function(m){ m._tries=0; deliver(m); });
@@ -6645,7 +6827,7 @@
           sb.from('groups').select('id,name,photo_url,created_by,ts').in('id',gids),
           sb.from('group_members').select('group_id,user_id').in('group_id',gids),
           sb.from('group_messages').select('id,group_id,sender,text,kind,file_url,file_name,ts')
-            .in('group_id',gids).order('ts',{ascending:false}).limit(600)
+            .in('group_id',gids).order('ts',{ascending:false}).limit(isSlowNet()?200:600)
         ]).then(function(results){
           if(!me||me.id!==myId) return;
           if(results[0].error) throw results[0].error;
@@ -6783,7 +6965,7 @@
       &&(document.body.classList.contains('chat-open')||window.innerWidth>=920);
     if(viewing){
       var exists=msgs.some(function(x){ return (m.id!=null&&x.id===m.id)||Number(x.ts)===Number(m.ts); });
-      if(!exists){ msgs.push(m); renderMessage(m,false,false); }
+      if(!exists){ msgs.push(m); renderMessage(m,false,false); scheduleChatCache(); }
       if(m.sender!==me.id){ markGroupRead(m.group_id,Number(m.ts)); pop(520); }
     }else if(m.sender!==me.id){
       groupUnread[m.group_id]=(groupUnread[m.group_id]||0)+1;
@@ -6843,9 +7025,14 @@
     var token=++loadToken;
     var myGroup=activeGroup, myRoom=room;
     msgs=[]; oldestTs=null; hasMore=false; loadingOlder=false;
-    messagesEl.innerHTML='<div class="chat-welcome"><p><span class="spinner"></span>Message load hocche…</p></div>';
     seenLine.textContent='';
     resetRenderState();
+    var cachedGroup=loadChatCache(myRoom);
+    if(cachedGroup.length){
+      msgs=cachedGroup.map(normalizeGroupMsg); rebuildMessages(); scrollBottom();
+    }else{
+      messagesEl.innerHTML='<div class="chat-welcome"><p><span class="spinner"></span>Message load hocche…</p></div>';
+    }
     if(!sb) return;
     sb.from('group_messages').select('id,group_id,sender,text,kind,file_url,file_name,ts')
       .eq('group_id',myGroup.id).order('ts',{ascending:false}).limit(PAGE)
@@ -6857,7 +7044,11 @@
         oldestTs=rows.length?Number(rows[0].ts):null;
         return mergeCachedMedia(rows,myRoom).then(function(merged){
           if(token!==loadToken||!activeGroup||String(activeGroup.id)!==String(myGroup.id)) return;
+          var keepGroupPending=msgs.filter(function(m){ return m._pending||m._failed; });
           msgs=merged;
+          keepGroupPending.forEach(function(m){
+            if(!msgs.some(function(x){ return Number(x.ts)===Number(m.ts)&&x.sender===m.sender; })) msgs.push(m);
+          });
           rebuildMessages();
           if(!msgs.length){
             var members=groupMembers[myGroup.id]||[];
@@ -6878,6 +7069,7 @@
       })
       .catch(function(){
         if(token!==loadToken) return;
+        if(msgs.length){ toast('🐢 Net slow broh — cache-er message dekhacche, fresh ashle update hobe'); return; }
         messagesEl.innerHTML='<div class="chat-welcome"><h4>😢 Load hoy ni</h4>'
           +'<p>Group system ready hocche hoyto broh — ektu pore abar kholo.</p></div>';
       });
