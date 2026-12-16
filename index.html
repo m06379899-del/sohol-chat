@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Sohol Chat">
 <meta name="application-name" content="Sohol Chat">
-<meta name="app-version" content="2026.12.17-2">
+<meta name="app-version" content="2026.12.17-3">
 <meta name="description" content="Sohol Chat — bondhuder sathe private chat, group, voice/video call, story, profile ar All-in-One AI. Phone-e app hishebe install kore home screen theke kholo.">
 <link rel="canonical" href="https://m06379899-del.github.io/sohol-chat/">
 <meta property="og:url" content="https://m06379899-del.github.io/sohol-chat/">
@@ -1302,7 +1302,7 @@
      video chhoto/low-fps, prefetch bondho, message queue te rekhe
      net ashle auto pathano. APK live URL khole bole web update
      manei APK update — version check kore banner dekhai. */
-  var APP_VERSION='2026.12.17-2';
+  var APP_VERSION='2026.12.17-3';
   var LIVE_URL='https://m06379899-del.github.io/sohol-chat/';
   var outbox=[], outboxBusy=false, outboxTimer=null;
   function netProfile(){
@@ -4618,7 +4618,7 @@
   }
   $('aiKeysBtn').addEventListener('click',function(){ openAISettings(); pop(700); });
 
-  /* ---- AI contact rows (Chats + Discover) ---- */
+  /* ---- AI contact rows (sudhu Chats tab-e, Discover-e na) ---- */
   function aiAvatarHTML(ai,size){
     return '<span class="avatar-wrap"><span class="avatar" style="width:'+size+'px;height:'+size+'px;font-size:'
       +Math.round(size*0.52)+'px;background:'+ai.grad+'">'+esc(ai.emoji)+'</span>'
@@ -5057,25 +5057,25 @@
   }
 
   function renderDiscover(others,q){
+    /* Discover-e sudhu manush — AI Bondhura sudhu Chats tab-e thakbe */
     var people=others.filter(function(u){ return !friends[u.id] && matches(u,q); });
     people.sort(function(a,b){
       var oa=onlineIds[a.id]?0:1, ob=onlineIds[b.id]?0:1;
       if(oa!==ob) return oa-ob;
       return a.name.localeCompare(b.name);
     });
-    var aiHTML=aiRowsHTML(q);
     if(!others.length){
-      chatList.innerHTML=aiHTML+'<div class="list-empty"><span class="big">👋</span><b>Ekhono keu join kore nai broh</b><br>'
-        +'Link ta bondhuder dao — tara join korlei ekhane dekhabe.<br>AI Bondhura kintu ekhoni ache, upore tap kore chat koro 🤖</div>';
+      chatList.innerHTML='<div class="list-empty"><span class="big">👋</span><b>Ekhono keu join kore nai broh</b><br>'
+        +'Link ta bondhuder dao — tara join korlei ekhane dekhabe.</div>';
       return;
     }
     if(!people.length){
       chatList.innerHTML = q
-        ? aiHTML+'<div class="list-empty"><span class="big">🔍</span><b>Manush pawa gelo na</b><br>Naam ta thik moto likhe abar khujo.</div>'
-        : aiHTML+'<div class="list-empty"><span class="big">🎉</span><b>Sobai tomar bondhu!</b><br>Chats tab theke chat koro broh.</div>';
+        ? '<div class="list-empty"><span class="big">🔍</span><b>Manush pawa gelo na</b><br>Naam ta thik moto likhe abar khujo.</div>'
+        : '<div class="list-empty"><span class="big">🎉</span><b>Sobai tomar bondhu!</b><br>Chats tab theke chat koro broh.</div>';
       return;
     }
-    chatList.innerHTML=aiHTML+'<div class="section-title">Manush ('+people.length+')</div>'+people.map(function(u){
+    chatList.innerHTML='<div class="section-title">Manush ('+people.length+')</div>'+people.map(function(u){
       var r=requestWith(u.id);
       var sub=lastSeenLabel(u)==='Private chat 🔒'?'Sohol Chat e ache':lastSeenLabel(u);
       var actions;
