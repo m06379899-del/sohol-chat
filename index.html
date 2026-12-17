@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Sohol Chat">
 <meta name="application-name" content="Sohol Chat">
-<meta name="app-version" content="2026.12.17-9">
+<meta name="app-version" content="2026.12.17-11">
 <meta name="description" content="Sohol Chat — bondhuder sathe private chat, group, voice/video call, story, profile ar All-in-One AI. Phone-e app hishebe install kore home screen theke kholo.">
 <link rel="canonical" href="https://m06379899-del.github.io/sohol-chat/">
 <meta property="og:url" content="https://m06379899-del.github.io/sohol-chat/">
@@ -200,9 +200,6 @@
   #connPill{margin-left:auto;font-size:11px;font-weight:800;letter-spacing:.3px;padding:5px 11px;border-radius:999px;background:rgba(247,185,40,.16);color:#ffc95e;white-space:nowrap;flex:none;border:1px solid rgba(247,185,40,.3)}
   #connPill.live{background:rgba(46,229,157,.13);color:var(--green);border-color:rgba(46,229,157,.35)}
   #connPill.error{background:rgba(255,77,109,.13);color:#ff9db1;border-color:rgba(255,77,109,.35)}
-  #bgCallBtn{font-size:11px;font-weight:800;letter-spacing:.3px;padding:5px 11px;border-radius:999px;white-space:nowrap;flex:none;min-height:28px;
-    background:rgba(46,229,157,.13);color:var(--green);border:1px solid rgba(46,229,157,.35)}
-  #bgCallBtn.off{background:rgba(255,77,109,.13);color:#ff9db1;border-color:rgba(255,77,109,.35)}
 
   .search-wrap{padding:12px 16px 8px;flex:none}
   .search-box{
@@ -467,7 +464,7 @@
     bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     background:rgba(22,22,48,.94);color:#fff;padding:13px 19px;border-radius:16px;font-size:14px;font-weight:600;
     border:1px solid var(--stroke);backdrop-filter:blur(16px);
-    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:95;
+    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:160;
     max-width:min(92vw,480px);text-align:center;box-shadow:0 14px 38px rgba(0,0,0,.55);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
@@ -548,7 +545,7 @@
   @media (max-width:560px){.chat-head{gap:6px;padding:11px 10px}.head-btn,#themeBtn{width:36px;height:36px;border-radius:11px}.chat-head .avatar{width:40px;height:40px}}
 
   /* ===== voice + video call ===== */
-  #callOverlay{position:fixed;inset:0;z-index:90;display:none;flex-direction:column;overflow:hidden;color:#fff;
+  #callOverlay{position:fixed;inset:0;z-index:150;height:100dvh;display:none;flex-direction:column;overflow:hidden;color:#fff;
     background:radial-gradient(60% 45% at 20% 0%,rgba(0,194,255,.35),transparent 70%),radial-gradient(55% 45% at 85% 15%,rgba(139,61,255,.4),transparent 70%),radial-gradient(60% 50% at 80% 100%,rgba(255,77,141,.3),transparent 70%),linear-gradient(165deg,#0a0a26,#12071f)}
   #callOverlay.open{display:flex}
   #remoteVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s;background:#000}
@@ -615,7 +612,25 @@
   .call-action.decline .ca-ico{background:linear-gradient(135deg,#ff4d6d,#e01e4f);box-shadow:0 16px 38px rgba(255,45,95,.5)}
   .call-action.decline .ca-ico svg{transform:rotate(135deg)}
   @keyframes callBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-  @media (prefers-reduced-motion:reduce){#callOverlay.ringing .call-avatar-wrap::before,#callOverlay.ringing .call-avatar-wrap::after,.call-action.accept .ca-ico{animation:none}}
+  /* incoming call: puro screen jure boro kore — asol phone call-er moto */
+  #callOverlay:fullscreen{width:100%;height:100%}
+  #callOverlay.incoming{background-size:180% 180%;animation:callBg 7s ease-in-out infinite alternate}
+  @keyframes callBg{from{background-position:0% 0%}to{background-position:100% 100%}}
+  #callOverlay.incoming .call-avatar-wrap{width:154px;height:154px;margin-top:9vh}
+  #callOverlay.incoming .call-avatar-wrap .avatar{width:154px;height:154px;font-size:64px}
+  #callOverlay.incoming .call-top h3{font-size:36px}
+  #callOverlay.incoming #callStatus{font-size:19px}
+  #callOverlay.incoming #callIncoming{gap:84px;flex-wrap:nowrap;
+    padding-bottom:calc(44px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #callOverlay.incoming .call-action{font-size:15px}
+  #callOverlay.incoming .call-action .ca-ico{width:86px;height:86px}
+  @media (max-width:360px){
+    #callOverlay.incoming .call-avatar-wrap{width:128px;height:128px}
+    #callOverlay.incoming .call-avatar-wrap .avatar{width:128px;height:128px;font-size:54px}
+    #callOverlay.incoming #callIncoming{gap:48px}
+    #callOverlay.incoming .call-action .ca-ico{width:76px;height:76px}
+  }
+  @media (prefers-reduced-motion:reduce){#callOverlay.ringing .call-avatar-wrap::before,#callOverlay.ringing .call-avatar-wrap::after,.call-action.accept .ca-ico,#callOverlay.incoming{animation:none}}
 
   /* ===== AI contacts ===== */
   .ai-badge{font-size:10px;font-weight:900;letter-spacing:.5px;color:#0b0b22;background:linear-gradient(120deg,#5ee7ff,#2ee59d);
@@ -902,7 +917,7 @@
   .list-head-row .icon-btn{flex:0 0 auto;width:37px;height:37px;border-radius:12px}
   .me-chip{row-gap:7px;max-width:100%}
   .me-chip>span:nth-child(2){flex:1 1 150px;min-width:0}
-  #bgCallBtn,#connPill,#netPill{max-width:100%}
+  #connPill,#netPill{max-width:100%}
   @media (max-width:640px){
     .list-head{padding:14px 12px 4px}
     .list-head h2{font-size:23px}
@@ -934,7 +949,7 @@
     <h1>Sohol Chat</h1>
     <p class="tagline">Friend request accept holei chat — sudhu tumi ar se,<br>server thekei lock kora, ar keu dekhte parbe na. 🔒</p>
     <div class="feature-chips" aria-hidden="true">
-      <span>📧 Gmail login</span><span>🔒 Server-secure</span><span>👥 Friend request</span><span>📎 100MB file</span><span>🎤 Voice</span><span>⏳ 1 ghonta server-e</span><span>📱 Phone cache</span><span>🟢 Last online</span><span>⭕ Story</span><span>🖼️ Profile pic</span><span>🔍 Message search</span><span>❤️ Quick reaction</span><span>📞 Voice + video call</span><span>👤 Facebook-style profile</span><span>🏠 Home feed</span><span>📝 Post + like + comment</span><span>🤖 All-in-One AI</span><span>⏳ AI dine 10 ta</span><span>📲 App install</span><span>🐢 Slow net mode</span><span>📴 Offline queue</span><span>🔄 Auto update</span><span>📞 Background call</span>
+      <span>📧 Gmail login</span><span>🔒 Server-secure</span><span>👥 Friend request</span><span>📎 100MB file</span><span>🎤 Voice</span><span>⏳ 1 ghonta server-e</span><span>📱 Phone cache</span><span>🟢 Last online</span><span>⭕ Story</span><span>🖼️ Profile pic</span><span>🔍 Message search</span><span>❤️ Quick reaction</span><span>📞 Voice + video call</span><span>👤 Facebook-style profile</span><span>🏠 Home feed</span><span>📝 Post + like + comment</span><span>🤖 All-in-One AI</span><span>⏳ AI dine 10 ta</span><span>📲 App install</span><span>🐢 Slow net mode</span><span>📴 Offline queue</span><span>🔄 Auto update</span>
     </div>
 
     <button id="googleBtn" type="button">
@@ -989,7 +1004,7 @@
         <div class="me-chip">
           <span class="avatar-wrap"><span class="avatar" id="myAvatar" style="width:27px;height:27px;font-size:12.5px">?</span></span>
           <span>Login: <b id="myNameLabel"></b></span>
-          <span id="netPill" hidden></span><button type="button" id="bgCallBtn" title="Background call settings">📞 Background call ON</button><span id="connPill">Connecting…</span>
+          <span id="netPill" hidden></span><span id="connPill">Connecting…</span>
         </div>
         <div class="notif-banner" id="notifBanner" hidden>
           <span aria-hidden="true">🔔</span>
@@ -1333,7 +1348,7 @@
      video chhoto/low-fps, prefetch bondho, message queue te rekhe
      net ashle auto pathano. APK live URL khole bole web update
      manei APK update — version check kore banner dekhai. */
-  var APP_VERSION='2026.12.17-9';
+  var APP_VERSION='2026.12.17-11';
   var LIVE_URL='https://m06379899-del.github.io/sohol-chat/';
   var outbox=[], outboxBusy=false, outboxTimer=null, textInFlight=0, resubDelay=1200;
   function netProfile(){
@@ -1951,7 +1966,7 @@
      invite pouchay na. Ar Android Chrome-e new Notification() kaj-i
      kore na (service worker lagbe), tai notification-o ashto na.
      Fix ekhane:
-     1) Service worker (data:application/javascript;base64,LyogU29ob2wgQ2hhdCBzZXJ2aWNlIHdvcmtlci4KICAgS2FqOiAoMSkgQW5kcm9pZC1lIHN5c3RlbSBub3RpZmljYXRpb24gZGVraGFubyDigJQgcGhvbmUgQ2hyb21lLWUKICAgbmV3IE5vdGlmaWNhdGlvbigpIGthaiBrb3JlIG5hLCByZWdpc3RyYXRpb24uc2hvd05vdGlmaWNhdGlvbigpCiAgIGxhZ2JlaTsgKDIpIFdlYiBQdXNoIGFzaGxlIChhcHAgYm9uZGhvIHRoYWtsZW8pIGNhbGwgbm90aWZpY2F0aW9uCiAgIGRla2hhbm87ICgzKSBub3RpZmljYXRpb24tZSBBY2NlcHQvRGVjbGluZSBjaGFwbGUgYXBwLWtlIGphbmFuby4KICAgU1cgdGEgYXNzZXRzLyBmb2xkZXItZSB0aGFrZSBib2xlIHNjb3BlIGFzc2V0cy8gcG9yam9udG8taSDigJQKICAgdGFpIHBhZ2UtZXIgc2F0aGUga290aGEgQnJvYWRjYXN0Q2hhbm5lbCBkaXllIGhveS4gKi8KJ3VzZSBzdHJpY3QnOwoKdmFyIEJDX05BTUUgPSAnc29ob2wtY2hhdC1zdyc7CnZhciBJQ09OID0gJ2ljb24tMTkyLnBuZyc7IC8qIFNXLXIgcGFzaGVpIGFjaGUgKGFzc2V0cy8pICovCgpmdW5jdGlvbiBiY1Bvc3QobXNnKSB7CiAgdHJ5IHsKICAgIHZhciBiYyA9IG5ldyBCcm9hZGNhc3RDaGFubmVsKEJDX05BTUUpOwogICAgYmMucG9zdE1lc3NhZ2UobXNnKTsKICAgIGJjLmNsb3NlKCk7CiAgfSBjYXRjaCAoZSkge30KfQpmdW5jdGlvbiBhcHBVcmwoZXh0cmEpIHsKICAvKiBhc3NldHMvIHRoZWtlIGVrIGRoYXAgdXBvcmVpIGFwcCBwYWdlICovCiAgdmFyIHUgPSBuZXcgVVJMKCcuLi8nLCBzZWxmLmxvY2F0aW9uLmhyZWYpOwogIGlmIChleHRyYSkgewogICAgT2JqZWN0LmtleXMoZXh0cmEpLmZvckVhY2goZnVuY3Rpb24gKGspIHsKICAgICAgaWYgKGV4dHJhW2tdICE9IG51bGwgJiYgZXh0cmFba10gIT09ICcnKSB1LnNlYXJjaFBhcmFtcy5zZXQoaywgZXh0cmFba10pOwogICAgfSk7CiAgfQogIHJldHVybiB1LmhyZWY7Cn0KCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignaW5zdGFsbCcsIGZ1bmN0aW9uIChlKSB7CiAgZS53YWl0VW50aWwoc2VsZi5za2lwV2FpdGluZygpKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignYWN0aXZhdGUnLCBmdW5jdGlvbiAoZSkgewogIGUud2FpdFVudGlsKHNlbGYuY2xpZW50cy5jbGFpbSgpKTsKfSk7CgovKiAtLS0tIFdlYiBQdXNoOiBhcHAgYm9uZGhvIHRoYWtsZW8gY2FsbC9tZXNzYWdlIG5vdGlmaWNhdGlvbiAtLS0tICovCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigncHVzaCcsIGZ1bmN0aW9uIChlKSB7CiAgdmFyIGQgPSB7fTsKICB0cnkgeyBkID0gZS5kYXRhID8gZS5kYXRhLmpzb24oKSA6IHt9OyB9IGNhdGNoIChlcnIpIHsKICAgIHRyeSB7IGQgPSB7IGJvZHk6IGUuZGF0YSA/IGUuZGF0YS50ZXh0KCkgOiAnJyB9OyB9IGNhdGNoIChlcnIyKSB7fQogIH0KICB2YXIgaXNDYWxsID0gZC50eXBlID09PSAnY2FsbCcgfHwgZC50YWcgPT09ICdzb2hvbC1jYWxsJzsKICB2YXIgdGl0bGUgPSBkLnRpdGxlIHx8IChpc0NhbGwKICAgID8gKChkLmZyb21OYW1lIHx8ICdCb25kaHUnKSArICcgY2FsbCBrb3J0ZXNlIPCfk54nKQogICAgOiAnU29ob2wgQ2hhdCcpOwogIHZhciBib2R5ID0gZC5ib2R5IHx8IChpc0NhbGwKICAgID8gKChkLmtpbmQgPT09ICd2aWRlbycgPyAnVmlkZW8nIDogJ1ZvaWNlJykgKyAnIGNhbGwg4oCUIHRhcCBrb3JlIGFjY2VwdCBrb3JvJykKICAgIDogJ05vdHVuIG1lc3NhZ2UgYXNoc2Ug8J+SrCcpOwogIHZhciBvcHRzID0gewogICAgYm9keTogYm9keSwKICAgIHRhZzogZC50YWcgfHwgKGlzQ2FsbCA/ICdzb2hvbC1jYWxsJyA6ICdzb2hvbC1jaGF0JyksCiAgICByZW5vdGlmeTogdHJ1ZSwKICAgIGljb246IElDT04sCiAgICBiYWRnZTogSUNPTiwKICAgIHZpYnJhdGU6IGlzQ2FsbCA/IFs1NTAsIDIwMCwgNTUwLCAyMDAsIDc1MCwgMjAwLCA3NTBdIDogWzE2MCwgODAsIDE2MF0sCiAgICByZXF1aXJlSW50ZXJhY3Rpb246ICEhaXNDYWxsLAogICAgZGF0YTogewogICAgICB0eXBlOiBpc0NhbGwgPyAnY2FsbCcgOiAoZC50eXBlIHx8ICdtZXNzYWdlJyksCiAgICAgIGNhbGxJZDogZC5jYWxsSWQgfHwgJycsCiAgICAgIHBhcnRuZXJJZDogZC5wYXJ0bmVySWQgfHwgZC5mcm9tIHx8ICcnLAogICAgICBncm91cElkOiBkLmdyb3VwSWQgfHwgJycsCiAgICAgIGtpbmQ6IGQua2luZCB8fCAndm9pY2UnCiAgICB9CiAgfTsKICBpZiAoaXNDYWxsKSB7CiAgICBvcHRzLmFjdGlvbnMgPSBbCiAgICAgIHsgYWN0aW9uOiAnYWNjZXB0JywgdGl0bGU6ICfinIUgQWNjZXB0JyB9LAogICAgICB7IGFjdGlvbjogJ2RlY2xpbmUnLCB0aXRsZTogJ+KdjCBEZWNsaW5lJyB9CiAgICBdOwogIH0KICBlLndhaXRVbnRpbChzZWxmLnJlZ2lzdHJhdGlvbi5zaG93Tm90aWZpY2F0aW9uKHRpdGxlLCBvcHRzKSk7Cn0pOwoKLyogc3Vic2NyaXB0aW9uIGJvZGxlIGdlbGUgcGFnZS1rZSBqYW5hbywgcGFnZSBzZXJ2ZXItZSBhYmFyIHBhdGhhYmUgKi8Kc2VsZi5hZGRFdmVudExpc3RlbmVyKCdwdXNoc3Vic2NyaXB0aW9uY2hhbmdlJywgZnVuY3Rpb24gKGUpIHsKICB2YXIga2V5ID0gZS5vbGRTdWJzY3JpcHRpb24gJiYgZS5vbGRTdWJzY3JpcHRpb24ub3B0aW9ucwogICAgPyBlLm9sZFN1YnNjcmlwdGlvbi5vcHRpb25zLmFwcGxpY2F0aW9uU2VydmVyS2V5IDogbnVsbDsKICBlLndhaXRVbnRpbCgKICAgIHNlbGYucmVnaXN0cmF0aW9uLnB1c2hNYW5hZ2VyLnN1YnNjcmliZSh7CiAgICAgIHVzZXJWaXNpYmxlT25seTogdHJ1ZSwKICAgICAgYXBwbGljYXRpb25TZXJ2ZXJLZXk6IGtleSB8fCB1bmRlZmluZWQKICAgIH0pLnRoZW4oZnVuY3Rpb24gKCkgewogICAgICBiY1Bvc3QoeyB0eXBlOiAncHVzaC1zdWItY2hhbmdlZCcgfSk7CiAgICB9KS5jYXRjaChmdW5jdGlvbiAoKSB7CiAgICAgIGJjUG9zdCh7IHR5cGU6ICdwdXNoLXN1Yi1jaGFuZ2VkJyB9KTsKICAgIH0pCiAgKTsKfSk7CgovKiAtLS0tIG5vdGlmaWNhdGlvbiBjbGljayAvIEFjY2VwdCAvIERlY2xpbmUgLS0tLSAqLwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ25vdGlmaWNhdGlvbmNsaWNrJywgZnVuY3Rpb24gKGUpIHsKICBlLm5vdGlmaWNhdGlvbi5jbG9zZSgpOwogIHZhciBkID0gZS5ub3RpZmljYXRpb24uZGF0YSB8fCB7fTsKICB2YXIgYWN0aW9uID0gZS5hY3Rpb24gfHwgJ29wZW4nOwogIGlmIChkLnR5cGUgPT09ICdjYWxsJyAmJiAoYWN0aW9uID09PSAnYWNjZXB0JyB8fCBhY3Rpb24gPT09ICdkZWNsaW5lJykpIHsKICAgIGJjUG9zdCh7IHR5cGU6ICdjYWxsLWFjdGlvbicsIGFjdGlvbjogYWN0aW9uLCBjYWxsSWQ6IGQuY2FsbElkIHx8ICcnLCBwYXJ0bmVySWQ6IGQucGFydG5lcklkIHx8ICcnIH0pOwogIH0KICB2YXIgZXh0cmEgPSB7fTsKICBpZiAoZC50eXBlID09PSAnY2FsbCcgJiYgYWN0aW9uICE9PSAnZGVjbGluZScpIHsKICAgIGV4dHJhLmNhbGxBY3Rpb24gPSBhY3Rpb24gPT09ICdhY2NlcHQnID8gJ2FjY2VwdCcgOiAnb3Blbic7CiAgICBpZiAoZC5jYWxsSWQpIGV4dHJhLmNhbGxJZCA9IGQuY2FsbElkOwogIH0gZWxzZSBpZiAoZC5wYXJ0bmVySWQpIHsKICAgIGV4dHJhLm9wZW5DaGF0ID0gZC5wYXJ0bmVySWQ7CiAgfSBlbHNlIGlmIChkLmdyb3VwSWQpIHsKICAgIGV4dHJhLm9wZW5Hcm91cCA9IGQuZ3JvdXBJZDsKICB9CiAgdmFyIHVybCA9IGFwcFVybChleHRyYSk7CiAgZS53YWl0VW50aWwoCiAgICBzZWxmLmNsaWVudHMubWF0Y2hBbGwoeyB0eXBlOiAnd2luZG93JywgaW5jbHVkZVVuY29udHJvbGxlZDogdHJ1ZSB9KS50aGVuKGZ1bmN0aW9uIChsaXN0KSB7CiAgICAgIGZvciAodmFyIGkgPSAwOyBpIDwgbGlzdC5sZW5ndGg7IGkrKykgewogICAgICAgIHZhciBjID0gbGlzdFtpXTsKICAgICAgICB0cnkgeyBjLnBvc3RNZXNzYWdlKHsgdHlwZTogJ25vdGlmLWNsaWNrJywgYWN0aW9uOiBhY3Rpb24sIGRhdGE6IGQgfSk7IH0gY2F0Y2ggKGVycikge30KICAgICAgICBpZiAoJ2ZvY3VzJyBpbiBjKSByZXR1cm4gYy5mb2N1cygpOwogICAgICB9CiAgICAgIGlmIChzZWxmLmNsaWVudHMub3BlbldpbmRvdykgcmV0dXJuIHNlbGYuY2xpZW50cy5vcGVuV2luZG93KHVybCk7CiAgICAgIHJldHVybiBudWxsOwogICAgfSkuY2F0Y2goZnVuY3Rpb24gKCkgewogICAgICBpZiAoc2VsZi5jbGllbnRzLm9wZW5XaW5kb3cpIHJldHVybiBzZWxmLmNsaWVudHMub3BlbldpbmRvdyh1cmwpOwogICAgICByZXR1cm4gbnVsbDsKICAgIH0pCiAgKTsKfSk7Cg==) diye notification — Android-e
+     1) Service worker (data:application/javascript;base64,LyogU29ob2wgQ2hhdCBzZXJ2aWNlIHdvcmtlci4KICAgS2FqOiAoMSkgQW5kcm9pZC1lIHN5c3RlbSBub3RpZmljYXRpb24gZGVraGFubyDigJQgcGhvbmUgQ2hyb21lLWUKICAgbmV3IE5vdGlmaWNhdGlvbigpIGthaiBrb3JlIG5hLCByZWdpc3RyYXRpb24uc2hvd05vdGlmaWNhdGlvbigpCiAgIGxhZ2JlaTsgKDIpIFdlYiBQdXNoIGFzaGxlIChhcHAgYm9uZGhvIHRoYWtsZW8pIGNhbGwgbm90aWZpY2F0aW9uCiAgIGRla2hhbm87ICgzKSBub3RpZmljYXRpb24tZSBBY2NlcHQvRGVjbGluZSBjaGFwbGUgYXBwLWtlIGphbmFuby4KICAgU1cgdGEgYXNzZXRzLyBmb2xkZXItZSB0aGFrZSBib2xlIHNjb3BlIGFzc2V0cy8gcG9yam9udG8taSDigJQKICAgdGFpIHBhZ2UtZXIgc2F0aGUga290aGEgQnJvYWRjYXN0Q2hhbm5lbCBkaXllIGhveS4gKi8KJ3VzZSBzdHJpY3QnOwoKdmFyIEJDX05BTUUgPSAnc29ob2wtY2hhdC1zdyc7CnZhciBJQ09OID0gJ2ljb24tMTkyLnBuZyc7IC8qIFNXLXIgcGFzaGVpIGFjaGUgKGFzc2V0cy8pICovCgpmdW5jdGlvbiBiY1Bvc3QobXNnKSB7CiAgdHJ5IHsKICAgIHZhciBiYyA9IG5ldyBCcm9hZGNhc3RDaGFubmVsKEJDX05BTUUpOwogICAgYmMucG9zdE1lc3NhZ2UobXNnKTsKICAgIGJjLmNsb3NlKCk7CiAgfSBjYXRjaCAoZSkge30KfQpmdW5jdGlvbiBhcHBVcmwoZXh0cmEpIHsKICAvKiBhc3NldHMvIHRoZWtlIGVrIGRoYXAgdXBvcmVpIGFwcCBwYWdlICovCiAgdmFyIHUgPSBuZXcgVVJMKCcuLi8nLCBzZWxmLmxvY2F0aW9uLmhyZWYpOwogIGlmIChleHRyYSkgewogICAgT2JqZWN0LmtleXMoZXh0cmEpLmZvckVhY2goZnVuY3Rpb24gKGspIHsKICAgICAgaWYgKGV4dHJhW2tdICE9IG51bGwgJiYgZXh0cmFba10gIT09ICcnKSB1LnNlYXJjaFBhcmFtcy5zZXQoaywgZXh0cmFba10pOwogICAgfSk7CiAgfQogIHJldHVybiB1LmhyZWY7Cn0KCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignaW5zdGFsbCcsIGZ1bmN0aW9uIChlKSB7CiAgZS53YWl0VW50aWwoc2VsZi5za2lwV2FpdGluZygpKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignYWN0aXZhdGUnLCBmdW5jdGlvbiAoZSkgewogIGUud2FpdFVudGlsKHNlbGYuY2xpZW50cy5jbGFpbSgpKTsKfSk7CgovKiAtLS0tIFdlYiBQdXNoOiBhcHAgYm9uZGhvIHRoYWtsZW8gY2FsbC9tZXNzYWdlIG5vdGlmaWNhdGlvbiAtLS0tICovCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigncHVzaCcsIGZ1bmN0aW9uIChlKSB7CiAgdmFyIGQgPSB7fTsKICB0cnkgeyBkID0gZS5kYXRhID8gZS5kYXRhLmpzb24oKSA6IHt9OyB9IGNhdGNoIChlcnIpIHsKICAgIHRyeSB7IGQgPSB7IGJvZHk6IGUuZGF0YSA/IGUuZGF0YS50ZXh0KCkgOiAnJyB9OyB9IGNhdGNoIChlcnIyKSB7fQogIH0KICB2YXIgaXNDYWxsID0gZC50eXBlID09PSAnY2FsbCcgfHwgZC50YWcgPT09ICdzb2hvbC1jYWxsJzsKICB2YXIgdGl0bGUgPSBkLnRpdGxlIHx8IChpc0NhbGwKICAgID8gKChkLmZyb21OYW1lIHx8ICdCb25kaHUnKSArICcgY2FsbCBrb3J0ZXNlIPCfk54nKQogICAgOiAnU29ob2wgQ2hhdCcpOwogIHZhciBib2R5ID0gZC5ib2R5IHx8IChpc0NhbGwKICAgID8gKChkLmtpbmQgPT09ICd2aWRlbycgPyAnVmlkZW8nIDogJ1ZvaWNlJykgKyAnIGNhbGwg4oCUIHRhcCBrb3JlIGFjY2VwdCBrb3JvJykKICAgIDogJ05vdHVuIG1lc3NhZ2UgYXNoc2Ug8J+SrCcpOwogIHZhciBvcHRzID0gewogICAgYm9keTogYm9keSwKICAgIHRhZzogZC50YWcgfHwgKGlzQ2FsbCA/ICdzb2hvbC1jYWxsJyA6ICdzb2hvbC1jaGF0JyksCiAgICByZW5vdGlmeTogdHJ1ZSwKICAgIHNpbGVudDogZmFsc2UsIC8qIHBob25lLWVyIG5vdGlmaWNhdGlvbiByaW5ndG9uZSBiYWpiZWkgKi8KICAgIHRpbWVzdGFtcDogRGF0ZS5ub3coKSwKICAgIGljb246IElDT04sCiAgICBiYWRnZTogSUNPTiwKICAgIHZpYnJhdGU6IGlzQ2FsbCA/IFs2MDAsIDI1MCwgNjAwLCAyNTAsIDgwMCwgMjUwLCA4MDBdIDogWzE2MCwgODAsIDE2MF0sCiAgICByZXF1aXJlSW50ZXJhY3Rpb246ICEhaXNDYWxsLAogICAgZGF0YTogewogICAgICB0eXBlOiBpc0NhbGwgPyAnY2FsbCcgOiAoZC50eXBlIHx8ICdtZXNzYWdlJyksCiAgICAgIGNhbGxJZDogZC5jYWxsSWQgfHwgJycsCiAgICAgIHBhcnRuZXJJZDogZC5wYXJ0bmVySWQgfHwgZC5mcm9tIHx8ICcnLAogICAgICBncm91cElkOiBkLmdyb3VwSWQgfHwgJycsCiAgICAgIGtpbmQ6IGQua2luZCB8fCAndm9pY2UnCiAgICB9CiAgfTsKICBpZiAoaXNDYWxsKSB7CiAgICBvcHRzLmFjdGlvbnMgPSBbCiAgICAgIHsgYWN0aW9uOiAnYWNjZXB0JywgdGl0bGU6ICfinIUgQWNjZXB0JyB9LAogICAgICB7IGFjdGlvbjogJ2RlY2xpbmUnLCB0aXRsZTogJ+KdjCBEZWNsaW5lJyB9CiAgICBdOwogIH0KICBlLndhaXRVbnRpbChzZWxmLnJlZ2lzdHJhdGlvbi5zaG93Tm90aWZpY2F0aW9uKHRpdGxlLCBvcHRzKSk7Cn0pOwoKLyogc3Vic2NyaXB0aW9uIGJvZGxlIGdlbGUgcGFnZS1rZSBqYW5hbywgcGFnZSBzZXJ2ZXItZSBhYmFyIHBhdGhhYmUgKi8Kc2VsZi5hZGRFdmVudExpc3RlbmVyKCdwdXNoc3Vic2NyaXB0aW9uY2hhbmdlJywgZnVuY3Rpb24gKGUpIHsKICB2YXIga2V5ID0gZS5vbGRTdWJzY3JpcHRpb24gJiYgZS5vbGRTdWJzY3JpcHRpb24ub3B0aW9ucwogICAgPyBlLm9sZFN1YnNjcmlwdGlvbi5vcHRpb25zLmFwcGxpY2F0aW9uU2VydmVyS2V5IDogbnVsbDsKICBlLndhaXRVbnRpbCgKICAgIHNlbGYucmVnaXN0cmF0aW9uLnB1c2hNYW5hZ2VyLnN1YnNjcmliZSh7CiAgICAgIHVzZXJWaXNpYmxlT25seTogdHJ1ZSwKICAgICAgYXBwbGljYXRpb25TZXJ2ZXJLZXk6IGtleSB8fCB1bmRlZmluZWQKICAgIH0pLnRoZW4oZnVuY3Rpb24gKCkgewogICAgICBiY1Bvc3QoeyB0eXBlOiAncHVzaC1zdWItY2hhbmdlZCcgfSk7CiAgICB9KS5jYXRjaChmdW5jdGlvbiAoKSB7CiAgICAgIGJjUG9zdCh7IHR5cGU6ICdwdXNoLXN1Yi1jaGFuZ2VkJyB9KTsKICAgIH0pCiAgKTsKfSk7CgovKiAtLS0tIG5vdGlmaWNhdGlvbiBjbGljayAvIEFjY2VwdCAvIERlY2xpbmUgLS0tLSAqLwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ25vdGlmaWNhdGlvbmNsaWNrJywgZnVuY3Rpb24gKGUpIHsKICBlLm5vdGlmaWNhdGlvbi5jbG9zZSgpOwogIHZhciBkID0gZS5ub3RpZmljYXRpb24uZGF0YSB8fCB7fTsKICB2YXIgYWN0aW9uID0gZS5hY3Rpb24gfHwgJ29wZW4nOwogIGlmIChkLnR5cGUgPT09ICdjYWxsJyAmJiAoYWN0aW9uID09PSAnYWNjZXB0JyB8fCBhY3Rpb24gPT09ICdkZWNsaW5lJykpIHsKICAgIGJjUG9zdCh7IHR5cGU6ICdjYWxsLWFjdGlvbicsIGFjdGlvbjogYWN0aW9uLCBjYWxsSWQ6IGQuY2FsbElkIHx8ICcnLCBwYXJ0bmVySWQ6IGQucGFydG5lcklkIHx8ICcnIH0pOwogIH0KICB2YXIgZXh0cmEgPSB7fTsKICBpZiAoZC50eXBlID09PSAnY2FsbCcgJiYgYWN0aW9uICE9PSAnZGVjbGluZScpIHsKICAgIGV4dHJhLmNhbGxBY3Rpb24gPSBhY3Rpb24gPT09ICdhY2NlcHQnID8gJ2FjY2VwdCcgOiAnb3Blbic7CiAgICBpZiAoZC5jYWxsSWQpIGV4dHJhLmNhbGxJZCA9IGQuY2FsbElkOwogIH0gZWxzZSBpZiAoZC5wYXJ0bmVySWQpIHsKICAgIGV4dHJhLm9wZW5DaGF0ID0gZC5wYXJ0bmVySWQ7CiAgfSBlbHNlIGlmIChkLmdyb3VwSWQpIHsKICAgIGV4dHJhLm9wZW5Hcm91cCA9IGQuZ3JvdXBJZDsKICB9CiAgdmFyIHVybCA9IGFwcFVybChleHRyYSk7CiAgZS53YWl0VW50aWwoCiAgICBzZWxmLmNsaWVudHMubWF0Y2hBbGwoeyB0eXBlOiAnd2luZG93JywgaW5jbHVkZVVuY29udHJvbGxlZDogdHJ1ZSB9KS50aGVuKGZ1bmN0aW9uIChsaXN0KSB7CiAgICAgIGZvciAodmFyIGkgPSAwOyBpIDwgbGlzdC5sZW5ndGg7IGkrKykgewogICAgICAgIHZhciBjID0gbGlzdFtpXTsKICAgICAgICB0cnkgeyBjLnBvc3RNZXNzYWdlKHsgdHlwZTogJ25vdGlmLWNsaWNrJywgYWN0aW9uOiBhY3Rpb24sIGRhdGE6IGQgfSk7IH0gY2F0Y2ggKGVycikge30KICAgICAgICBpZiAoJ2ZvY3VzJyBpbiBjKSByZXR1cm4gYy5mb2N1cygpOwogICAgICB9CiAgICAgIGlmIChzZWxmLmNsaWVudHMub3BlbldpbmRvdykgcmV0dXJuIHNlbGYuY2xpZW50cy5vcGVuV2luZG93KHVybCk7CiAgICAgIHJldHVybiBudWxsOwogICAgfSkuY2F0Y2goZnVuY3Rpb24gKCkgewogICAgICBpZiAoc2VsZi5jbGllbnRzLm9wZW5XaW5kb3cpIHJldHVybiBzZWxmLmNsaWVudHMub3BlbldpbmRvdyh1cmwpOwogICAgICByZXR1cm4gbnVsbDsKICAgIH0pCiAgKTsKfSk7Cg==) diye notification — Android-e
         asholei dekhabe, Accept/Decline button shoho.
      2) Background keep-alive: login thakle ekta pray-nishobdo
         (40Hz, shona jay na) audio loop + media session + web lock
@@ -1964,13 +1979,15 @@
   var swReg=null, swRegPromise=null;
   var pendingCallAction=null; /* {action,callId,ts} notification theke asha */
   var pendingOpenChat=null, pendingOpenGroup=null;
-  function bgCallOn(){ return !prefs || prefs.bgCall!==false; }
+  /* background call ekhon hidden functionality — frontend-e pill nai,
+     sobsomoy ON thake jeno app background-e thakleo call ashe */
+  function bgCallOn(){ return true; }
   function registerSW(){
     if(swReg) return Promise.resolve(swReg);
     if(swRegPromise) return swRegPromise;
     if(!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol))
       return Promise.resolve(null);
-    swRegPromise=navigator.serviceWorker.register('data:application/javascript;base64,LyogU29ob2wgQ2hhdCBzZXJ2aWNlIHdvcmtlci4KICAgS2FqOiAoMSkgQW5kcm9pZC1lIHN5c3RlbSBub3RpZmljYXRpb24gZGVraGFubyDigJQgcGhvbmUgQ2hyb21lLWUKICAgbmV3IE5vdGlmaWNhdGlvbigpIGthaiBrb3JlIG5hLCByZWdpc3RyYXRpb24uc2hvd05vdGlmaWNhdGlvbigpCiAgIGxhZ2JlaTsgKDIpIFdlYiBQdXNoIGFzaGxlIChhcHAgYm9uZGhvIHRoYWtsZW8pIGNhbGwgbm90aWZpY2F0aW9uCiAgIGRla2hhbm87ICgzKSBub3RpZmljYXRpb24tZSBBY2NlcHQvRGVjbGluZSBjaGFwbGUgYXBwLWtlIGphbmFuby4KICAgU1cgdGEgYXNzZXRzLyBmb2xkZXItZSB0aGFrZSBib2xlIHNjb3BlIGFzc2V0cy8gcG9yam9udG8taSDigJQKICAgdGFpIHBhZ2UtZXIgc2F0aGUga290aGEgQnJvYWRjYXN0Q2hhbm5lbCBkaXllIGhveS4gKi8KJ3VzZSBzdHJpY3QnOwoKdmFyIEJDX05BTUUgPSAnc29ob2wtY2hhdC1zdyc7CnZhciBJQ09OID0gJ2ljb24tMTkyLnBuZyc7IC8qIFNXLXIgcGFzaGVpIGFjaGUgKGFzc2V0cy8pICovCgpmdW5jdGlvbiBiY1Bvc3QobXNnKSB7CiAgdHJ5IHsKICAgIHZhciBiYyA9IG5ldyBCcm9hZGNhc3RDaGFubmVsKEJDX05BTUUpOwogICAgYmMucG9zdE1lc3NhZ2UobXNnKTsKICAgIGJjLmNsb3NlKCk7CiAgfSBjYXRjaCAoZSkge30KfQpmdW5jdGlvbiBhcHBVcmwoZXh0cmEpIHsKICAvKiBhc3NldHMvIHRoZWtlIGVrIGRoYXAgdXBvcmVpIGFwcCBwYWdlICovCiAgdmFyIHUgPSBuZXcgVVJMKCcuLi8nLCBzZWxmLmxvY2F0aW9uLmhyZWYpOwogIGlmIChleHRyYSkgewogICAgT2JqZWN0LmtleXMoZXh0cmEpLmZvckVhY2goZnVuY3Rpb24gKGspIHsKICAgICAgaWYgKGV4dHJhW2tdICE9IG51bGwgJiYgZXh0cmFba10gIT09ICcnKSB1LnNlYXJjaFBhcmFtcy5zZXQoaywgZXh0cmFba10pOwogICAgfSk7CiAgfQogIHJldHVybiB1LmhyZWY7Cn0KCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignaW5zdGFsbCcsIGZ1bmN0aW9uIChlKSB7CiAgZS53YWl0VW50aWwoc2VsZi5za2lwV2FpdGluZygpKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignYWN0aXZhdGUnLCBmdW5jdGlvbiAoZSkgewogIGUud2FpdFVudGlsKHNlbGYuY2xpZW50cy5jbGFpbSgpKTsKfSk7CgovKiAtLS0tIFdlYiBQdXNoOiBhcHAgYm9uZGhvIHRoYWtsZW8gY2FsbC9tZXNzYWdlIG5vdGlmaWNhdGlvbiAtLS0tICovCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigncHVzaCcsIGZ1bmN0aW9uIChlKSB7CiAgdmFyIGQgPSB7fTsKICB0cnkgeyBkID0gZS5kYXRhID8gZS5kYXRhLmpzb24oKSA6IHt9OyB9IGNhdGNoIChlcnIpIHsKICAgIHRyeSB7IGQgPSB7IGJvZHk6IGUuZGF0YSA/IGUuZGF0YS50ZXh0KCkgOiAnJyB9OyB9IGNhdGNoIChlcnIyKSB7fQogIH0KICB2YXIgaXNDYWxsID0gZC50eXBlID09PSAnY2FsbCcgfHwgZC50YWcgPT09ICdzb2hvbC1jYWxsJzsKICB2YXIgdGl0bGUgPSBkLnRpdGxlIHx8IChpc0NhbGwKICAgID8gKChkLmZyb21OYW1lIHx8ICdCb25kaHUnKSArICcgY2FsbCBrb3J0ZXNlIPCfk54nKQogICAgOiAnU29ob2wgQ2hhdCcpOwogIHZhciBib2R5ID0gZC5ib2R5IHx8IChpc0NhbGwKICAgID8gKChkLmtpbmQgPT09ICd2aWRlbycgPyAnVmlkZW8nIDogJ1ZvaWNlJykgKyAnIGNhbGwg4oCUIHRhcCBrb3JlIGFjY2VwdCBrb3JvJykKICAgIDogJ05vdHVuIG1lc3NhZ2UgYXNoc2Ug8J+SrCcpOwogIHZhciBvcHRzID0gewogICAgYm9keTogYm9keSwKICAgIHRhZzogZC50YWcgfHwgKGlzQ2FsbCA/ICdzb2hvbC1jYWxsJyA6ICdzb2hvbC1jaGF0JyksCiAgICByZW5vdGlmeTogdHJ1ZSwKICAgIGljb246IElDT04sCiAgICBiYWRnZTogSUNPTiwKICAgIHZpYnJhdGU6IGlzQ2FsbCA/IFs1NTAsIDIwMCwgNTUwLCAyMDAsIDc1MCwgMjAwLCA3NTBdIDogWzE2MCwgODAsIDE2MF0sCiAgICByZXF1aXJlSW50ZXJhY3Rpb246ICEhaXNDYWxsLAogICAgZGF0YTogewogICAgICB0eXBlOiBpc0NhbGwgPyAnY2FsbCcgOiAoZC50eXBlIHx8ICdtZXNzYWdlJyksCiAgICAgIGNhbGxJZDogZC5jYWxsSWQgfHwgJycsCiAgICAgIHBhcnRuZXJJZDogZC5wYXJ0bmVySWQgfHwgZC5mcm9tIHx8ICcnLAogICAgICBncm91cElkOiBkLmdyb3VwSWQgfHwgJycsCiAgICAgIGtpbmQ6IGQua2luZCB8fCAndm9pY2UnCiAgICB9CiAgfTsKICBpZiAoaXNDYWxsKSB7CiAgICBvcHRzLmFjdGlvbnMgPSBbCiAgICAgIHsgYWN0aW9uOiAnYWNjZXB0JywgdGl0bGU6ICfinIUgQWNjZXB0JyB9LAogICAgICB7IGFjdGlvbjogJ2RlY2xpbmUnLCB0aXRsZTogJ+KdjCBEZWNsaW5lJyB9CiAgICBdOwogIH0KICBlLndhaXRVbnRpbChzZWxmLnJlZ2lzdHJhdGlvbi5zaG93Tm90aWZpY2F0aW9uKHRpdGxlLCBvcHRzKSk7Cn0pOwoKLyogc3Vic2NyaXB0aW9uIGJvZGxlIGdlbGUgcGFnZS1rZSBqYW5hbywgcGFnZSBzZXJ2ZXItZSBhYmFyIHBhdGhhYmUgKi8Kc2VsZi5hZGRFdmVudExpc3RlbmVyKCdwdXNoc3Vic2NyaXB0aW9uY2hhbmdlJywgZnVuY3Rpb24gKGUpIHsKICB2YXIga2V5ID0gZS5vbGRTdWJzY3JpcHRpb24gJiYgZS5vbGRTdWJzY3JpcHRpb24ub3B0aW9ucwogICAgPyBlLm9sZFN1YnNjcmlwdGlvbi5vcHRpb25zLmFwcGxpY2F0aW9uU2VydmVyS2V5IDogbnVsbDsKICBlLndhaXRVbnRpbCgKICAgIHNlbGYucmVnaXN0cmF0aW9uLnB1c2hNYW5hZ2VyLnN1YnNjcmliZSh7CiAgICAgIHVzZXJWaXNpYmxlT25seTogdHJ1ZSwKICAgICAgYXBwbGljYXRpb25TZXJ2ZXJLZXk6IGtleSB8fCB1bmRlZmluZWQKICAgIH0pLnRoZW4oZnVuY3Rpb24gKCkgewogICAgICBiY1Bvc3QoeyB0eXBlOiAncHVzaC1zdWItY2hhbmdlZCcgfSk7CiAgICB9KS5jYXRjaChmdW5jdGlvbiAoKSB7CiAgICAgIGJjUG9zdCh7IHR5cGU6ICdwdXNoLXN1Yi1jaGFuZ2VkJyB9KTsKICAgIH0pCiAgKTsKfSk7CgovKiAtLS0tIG5vdGlmaWNhdGlvbiBjbGljayAvIEFjY2VwdCAvIERlY2xpbmUgLS0tLSAqLwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ25vdGlmaWNhdGlvbmNsaWNrJywgZnVuY3Rpb24gKGUpIHsKICBlLm5vdGlmaWNhdGlvbi5jbG9zZSgpOwogIHZhciBkID0gZS5ub3RpZmljYXRpb24uZGF0YSB8fCB7fTsKICB2YXIgYWN0aW9uID0gZS5hY3Rpb24gfHwgJ29wZW4nOwogIGlmIChkLnR5cGUgPT09ICdjYWxsJyAmJiAoYWN0aW9uID09PSAnYWNjZXB0JyB8fCBhY3Rpb24gPT09ICdkZWNsaW5lJykpIHsKICAgIGJjUG9zdCh7IHR5cGU6ICdjYWxsLWFjdGlvbicsIGFjdGlvbjogYWN0aW9uLCBjYWxsSWQ6IGQuY2FsbElkIHx8ICcnLCBwYXJ0bmVySWQ6IGQucGFydG5lcklkIHx8ICcnIH0pOwogIH0KICB2YXIgZXh0cmEgPSB7fTsKICBpZiAoZC50eXBlID09PSAnY2FsbCcgJiYgYWN0aW9uICE9PSAnZGVjbGluZScpIHsKICAgIGV4dHJhLmNhbGxBY3Rpb24gPSBhY3Rpb24gPT09ICdhY2NlcHQnID8gJ2FjY2VwdCcgOiAnb3Blbic7CiAgICBpZiAoZC5jYWxsSWQpIGV4dHJhLmNhbGxJZCA9IGQuY2FsbElkOwogIH0gZWxzZSBpZiAoZC5wYXJ0bmVySWQpIHsKICAgIGV4dHJhLm9wZW5DaGF0ID0gZC5wYXJ0bmVySWQ7CiAgfSBlbHNlIGlmIChkLmdyb3VwSWQpIHsKICAgIGV4dHJhLm9wZW5Hcm91cCA9IGQuZ3JvdXBJZDsKICB9CiAgdmFyIHVybCA9IGFwcFVybChleHRyYSk7CiAgZS53YWl0VW50aWwoCiAgICBzZWxmLmNsaWVudHMubWF0Y2hBbGwoeyB0eXBlOiAnd2luZG93JywgaW5jbHVkZVVuY29udHJvbGxlZDogdHJ1ZSB9KS50aGVuKGZ1bmN0aW9uIChsaXN0KSB7CiAgICAgIGZvciAodmFyIGkgPSAwOyBpIDwgbGlzdC5sZW5ndGg7IGkrKykgewogICAgICAgIHZhciBjID0gbGlzdFtpXTsKICAgICAgICB0cnkgeyBjLnBvc3RNZXNzYWdlKHsgdHlwZTogJ25vdGlmLWNsaWNrJywgYWN0aW9uOiBhY3Rpb24sIGRhdGE6IGQgfSk7IH0gY2F0Y2ggKGVycikge30KICAgICAgICBpZiAoJ2ZvY3VzJyBpbiBjKSByZXR1cm4gYy5mb2N1cygpOwogICAgICB9CiAgICAgIGlmIChzZWxmLmNsaWVudHMub3BlbldpbmRvdykgcmV0dXJuIHNlbGYuY2xpZW50cy5vcGVuV2luZG93KHVybCk7CiAgICAgIHJldHVybiBudWxsOwogICAgfSkuY2F0Y2goZnVuY3Rpb24gKCkgewogICAgICBpZiAoc2VsZi5jbGllbnRzLm9wZW5XaW5kb3cpIHJldHVybiBzZWxmLmNsaWVudHMub3BlbldpbmRvdyh1cmwpOwogICAgICByZXR1cm4gbnVsbDsKICAgIH0pCiAgKTsKfSk7Cg==',{updateViaCache:'none'})
+    swRegPromise=navigator.serviceWorker.register('data:application/javascript;base64,LyogU29ob2wgQ2hhdCBzZXJ2aWNlIHdvcmtlci4KICAgS2FqOiAoMSkgQW5kcm9pZC1lIHN5c3RlbSBub3RpZmljYXRpb24gZGVraGFubyDigJQgcGhvbmUgQ2hyb21lLWUKICAgbmV3IE5vdGlmaWNhdGlvbigpIGthaiBrb3JlIG5hLCByZWdpc3RyYXRpb24uc2hvd05vdGlmaWNhdGlvbigpCiAgIGxhZ2JlaTsgKDIpIFdlYiBQdXNoIGFzaGxlIChhcHAgYm9uZGhvIHRoYWtsZW8pIGNhbGwgbm90aWZpY2F0aW9uCiAgIGRla2hhbm87ICgzKSBub3RpZmljYXRpb24tZSBBY2NlcHQvRGVjbGluZSBjaGFwbGUgYXBwLWtlIGphbmFuby4KICAgU1cgdGEgYXNzZXRzLyBmb2xkZXItZSB0aGFrZSBib2xlIHNjb3BlIGFzc2V0cy8gcG9yam9udG8taSDigJQKICAgdGFpIHBhZ2UtZXIgc2F0aGUga290aGEgQnJvYWRjYXN0Q2hhbm5lbCBkaXllIGhveS4gKi8KJ3VzZSBzdHJpY3QnOwoKdmFyIEJDX05BTUUgPSAnc29ob2wtY2hhdC1zdyc7CnZhciBJQ09OID0gJ2ljb24tMTkyLnBuZyc7IC8qIFNXLXIgcGFzaGVpIGFjaGUgKGFzc2V0cy8pICovCgpmdW5jdGlvbiBiY1Bvc3QobXNnKSB7CiAgdHJ5IHsKICAgIHZhciBiYyA9IG5ldyBCcm9hZGNhc3RDaGFubmVsKEJDX05BTUUpOwogICAgYmMucG9zdE1lc3NhZ2UobXNnKTsKICAgIGJjLmNsb3NlKCk7CiAgfSBjYXRjaCAoZSkge30KfQpmdW5jdGlvbiBhcHBVcmwoZXh0cmEpIHsKICAvKiBhc3NldHMvIHRoZWtlIGVrIGRoYXAgdXBvcmVpIGFwcCBwYWdlICovCiAgdmFyIHUgPSBuZXcgVVJMKCcuLi8nLCBzZWxmLmxvY2F0aW9uLmhyZWYpOwogIGlmIChleHRyYSkgewogICAgT2JqZWN0LmtleXMoZXh0cmEpLmZvckVhY2goZnVuY3Rpb24gKGspIHsKICAgICAgaWYgKGV4dHJhW2tdICE9IG51bGwgJiYgZXh0cmFba10gIT09ICcnKSB1LnNlYXJjaFBhcmFtcy5zZXQoaywgZXh0cmFba10pOwogICAgfSk7CiAgfQogIHJldHVybiB1LmhyZWY7Cn0KCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignaW5zdGFsbCcsIGZ1bmN0aW9uIChlKSB7CiAgZS53YWl0VW50aWwoc2VsZi5za2lwV2FpdGluZygpKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignYWN0aXZhdGUnLCBmdW5jdGlvbiAoZSkgewogIGUud2FpdFVudGlsKHNlbGYuY2xpZW50cy5jbGFpbSgpKTsKfSk7CgovKiAtLS0tIFdlYiBQdXNoOiBhcHAgYm9uZGhvIHRoYWtsZW8gY2FsbC9tZXNzYWdlIG5vdGlmaWNhdGlvbiAtLS0tICovCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigncHVzaCcsIGZ1bmN0aW9uIChlKSB7CiAgdmFyIGQgPSB7fTsKICB0cnkgeyBkID0gZS5kYXRhID8gZS5kYXRhLmpzb24oKSA6IHt9OyB9IGNhdGNoIChlcnIpIHsKICAgIHRyeSB7IGQgPSB7IGJvZHk6IGUuZGF0YSA/IGUuZGF0YS50ZXh0KCkgOiAnJyB9OyB9IGNhdGNoIChlcnIyKSB7fQogIH0KICB2YXIgaXNDYWxsID0gZC50eXBlID09PSAnY2FsbCcgfHwgZC50YWcgPT09ICdzb2hvbC1jYWxsJzsKICB2YXIgdGl0bGUgPSBkLnRpdGxlIHx8IChpc0NhbGwKICAgID8gKChkLmZyb21OYW1lIHx8ICdCb25kaHUnKSArICcgY2FsbCBrb3J0ZXNlIPCfk54nKQogICAgOiAnU29ob2wgQ2hhdCcpOwogIHZhciBib2R5ID0gZC5ib2R5IHx8IChpc0NhbGwKICAgID8gKChkLmtpbmQgPT09ICd2aWRlbycgPyAnVmlkZW8nIDogJ1ZvaWNlJykgKyAnIGNhbGwg4oCUIHRhcCBrb3JlIGFjY2VwdCBrb3JvJykKICAgIDogJ05vdHVuIG1lc3NhZ2UgYXNoc2Ug8J+SrCcpOwogIHZhciBvcHRzID0gewogICAgYm9keTogYm9keSwKICAgIHRhZzogZC50YWcgfHwgKGlzQ2FsbCA/ICdzb2hvbC1jYWxsJyA6ICdzb2hvbC1jaGF0JyksCiAgICByZW5vdGlmeTogdHJ1ZSwKICAgIHNpbGVudDogZmFsc2UsIC8qIHBob25lLWVyIG5vdGlmaWNhdGlvbiByaW5ndG9uZSBiYWpiZWkgKi8KICAgIHRpbWVzdGFtcDogRGF0ZS5ub3coKSwKICAgIGljb246IElDT04sCiAgICBiYWRnZTogSUNPTiwKICAgIHZpYnJhdGU6IGlzQ2FsbCA/IFs2MDAsIDI1MCwgNjAwLCAyNTAsIDgwMCwgMjUwLCA4MDBdIDogWzE2MCwgODAsIDE2MF0sCiAgICByZXF1aXJlSW50ZXJhY3Rpb246ICEhaXNDYWxsLAogICAgZGF0YTogewogICAgICB0eXBlOiBpc0NhbGwgPyAnY2FsbCcgOiAoZC50eXBlIHx8ICdtZXNzYWdlJyksCiAgICAgIGNhbGxJZDogZC5jYWxsSWQgfHwgJycsCiAgICAgIHBhcnRuZXJJZDogZC5wYXJ0bmVySWQgfHwgZC5mcm9tIHx8ICcnLAogICAgICBncm91cElkOiBkLmdyb3VwSWQgfHwgJycsCiAgICAgIGtpbmQ6IGQua2luZCB8fCAndm9pY2UnCiAgICB9CiAgfTsKICBpZiAoaXNDYWxsKSB7CiAgICBvcHRzLmFjdGlvbnMgPSBbCiAgICAgIHsgYWN0aW9uOiAnYWNjZXB0JywgdGl0bGU6ICfinIUgQWNjZXB0JyB9LAogICAgICB7IGFjdGlvbjogJ2RlY2xpbmUnLCB0aXRsZTogJ+KdjCBEZWNsaW5lJyB9CiAgICBdOwogIH0KICBlLndhaXRVbnRpbChzZWxmLnJlZ2lzdHJhdGlvbi5zaG93Tm90aWZpY2F0aW9uKHRpdGxlLCBvcHRzKSk7Cn0pOwoKLyogc3Vic2NyaXB0aW9uIGJvZGxlIGdlbGUgcGFnZS1rZSBqYW5hbywgcGFnZSBzZXJ2ZXItZSBhYmFyIHBhdGhhYmUgKi8Kc2VsZi5hZGRFdmVudExpc3RlbmVyKCdwdXNoc3Vic2NyaXB0aW9uY2hhbmdlJywgZnVuY3Rpb24gKGUpIHsKICB2YXIga2V5ID0gZS5vbGRTdWJzY3JpcHRpb24gJiYgZS5vbGRTdWJzY3JpcHRpb24ub3B0aW9ucwogICAgPyBlLm9sZFN1YnNjcmlwdGlvbi5vcHRpb25zLmFwcGxpY2F0aW9uU2VydmVyS2V5IDogbnVsbDsKICBlLndhaXRVbnRpbCgKICAgIHNlbGYucmVnaXN0cmF0aW9uLnB1c2hNYW5hZ2VyLnN1YnNjcmliZSh7CiAgICAgIHVzZXJWaXNpYmxlT25seTogdHJ1ZSwKICAgICAgYXBwbGljYXRpb25TZXJ2ZXJLZXk6IGtleSB8fCB1bmRlZmluZWQKICAgIH0pLnRoZW4oZnVuY3Rpb24gKCkgewogICAgICBiY1Bvc3QoeyB0eXBlOiAncHVzaC1zdWItY2hhbmdlZCcgfSk7CiAgICB9KS5jYXRjaChmdW5jdGlvbiAoKSB7CiAgICAgIGJjUG9zdCh7IHR5cGU6ICdwdXNoLXN1Yi1jaGFuZ2VkJyB9KTsKICAgIH0pCiAgKTsKfSk7CgovKiAtLS0tIG5vdGlmaWNhdGlvbiBjbGljayAvIEFjY2VwdCAvIERlY2xpbmUgLS0tLSAqLwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ25vdGlmaWNhdGlvbmNsaWNrJywgZnVuY3Rpb24gKGUpIHsKICBlLm5vdGlmaWNhdGlvbi5jbG9zZSgpOwogIHZhciBkID0gZS5ub3RpZmljYXRpb24uZGF0YSB8fCB7fTsKICB2YXIgYWN0aW9uID0gZS5hY3Rpb24gfHwgJ29wZW4nOwogIGlmIChkLnR5cGUgPT09ICdjYWxsJyAmJiAoYWN0aW9uID09PSAnYWNjZXB0JyB8fCBhY3Rpb24gPT09ICdkZWNsaW5lJykpIHsKICAgIGJjUG9zdCh7IHR5cGU6ICdjYWxsLWFjdGlvbicsIGFjdGlvbjogYWN0aW9uLCBjYWxsSWQ6IGQuY2FsbElkIHx8ICcnLCBwYXJ0bmVySWQ6IGQucGFydG5lcklkIHx8ICcnIH0pOwogIH0KICB2YXIgZXh0cmEgPSB7fTsKICBpZiAoZC50eXBlID09PSAnY2FsbCcgJiYgYWN0aW9uICE9PSAnZGVjbGluZScpIHsKICAgIGV4dHJhLmNhbGxBY3Rpb24gPSBhY3Rpb24gPT09ICdhY2NlcHQnID8gJ2FjY2VwdCcgOiAnb3Blbic7CiAgICBpZiAoZC5jYWxsSWQpIGV4dHJhLmNhbGxJZCA9IGQuY2FsbElkOwogIH0gZWxzZSBpZiAoZC5wYXJ0bmVySWQpIHsKICAgIGV4dHJhLm9wZW5DaGF0ID0gZC5wYXJ0bmVySWQ7CiAgfSBlbHNlIGlmIChkLmdyb3VwSWQpIHsKICAgIGV4dHJhLm9wZW5Hcm91cCA9IGQuZ3JvdXBJZDsKICB9CiAgdmFyIHVybCA9IGFwcFVybChleHRyYSk7CiAgZS53YWl0VW50aWwoCiAgICBzZWxmLmNsaWVudHMubWF0Y2hBbGwoeyB0eXBlOiAnd2luZG93JywgaW5jbHVkZVVuY29udHJvbGxlZDogdHJ1ZSB9KS50aGVuKGZ1bmN0aW9uIChsaXN0KSB7CiAgICAgIGZvciAodmFyIGkgPSAwOyBpIDwgbGlzdC5sZW5ndGg7IGkrKykgewogICAgICAgIHZhciBjID0gbGlzdFtpXTsKICAgICAgICB0cnkgeyBjLnBvc3RNZXNzYWdlKHsgdHlwZTogJ25vdGlmLWNsaWNrJywgYWN0aW9uOiBhY3Rpb24sIGRhdGE6IGQgfSk7IH0gY2F0Y2ggKGVycikge30KICAgICAgICBpZiAoJ2ZvY3VzJyBpbiBjKSByZXR1cm4gYy5mb2N1cygpOwogICAgICB9CiAgICAgIGlmIChzZWxmLmNsaWVudHMub3BlbldpbmRvdykgcmV0dXJuIHNlbGYuY2xpZW50cy5vcGVuV2luZG93KHVybCk7CiAgICAgIHJldHVybiBudWxsOwogICAgfSkuY2F0Y2goZnVuY3Rpb24gKCkgewogICAgICBpZiAoc2VsZi5jbGllbnRzLm9wZW5XaW5kb3cpIHJldHVybiBzZWxmLmNsaWVudHMub3BlbldpbmRvdyh1cmwpOwogICAgICByZXR1cm4gbnVsbDsKICAgIH0pCiAgKTsKfSk7Cg==',{updateViaCache:'none'})
       .then(function(reg){ swReg=reg; return reg; })
       .catch(function(){ swRegPromise=null; return null; });
     return swRegPromise;
@@ -2256,6 +2273,10 @@
       +'taholei call ashbe. Puropuri bondho kore dile call ashbe na broh.<br>'
       +'🔋 Phone Settings → Apps → Sohol Chat → Battery → <b style="color:#fff">Unrestricted / No restrictions</b> kore dao, '
       +'na hole phone nijei app ghum pariye call atkate pare.<br>'
+      +'📞 Call ashle <b style="color:#fff">puro full-screen incoming call</b> ashbe ar jore ringtone bajbe. '
+      +'Phone-er nijer ringtone bajate chaile phone Settings → Apps → Sohol Chat (ba Chrome) → Notifications → '
+      +'Sound theke tomar ringtone select kore dao, ar <b style="color:#fff">Pop on screen / Full-screen notification</b> Allow kore dao — '
+      +'tahole onno app-e thakleo call puro screen-e chole ashbe.<br>'
       +'🔔 Notification Allow thakle call-er notification thekei Accept/Decline korte parba.</p>'
       +(notifSupported()&&Notification.permission!=='granted'
         ?'<button type="button" class="primary" id="bgNotifOn">🔔 Notification Allow koro</button>':'')
@@ -2324,7 +2345,7 @@
     catch(e){ iconUrl='data:image/png;base64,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'; }
     var notifTag=tag||'sohol-chat';
     var options={
-      body:body||'',tag:notifTag,renotify:true,
+      body:body||'',tag:notifTag,renotify:true,silent:false,timestamp:Date.now(),
       icon:iconUrl,badge:iconUrl,
       vibrate:opts.vibrate||[160,80,160],
       requireInteraction:!!opts.requireInteraction,
@@ -2396,7 +2417,11 @@
       unlockAudio();
       updateTitleBadge();
       startKeepAlive();
-      if(call&&call.dir==='in'&&call.state==='ringing'){ startRing(true); requestWakeLock(); }
+      if(call&&call.dir==='in'&&call.state==='ringing'){
+        startRing(true); requestWakeLock();
+        closeSwNotifications('sohol-call'); /* full-screen screen-i ekhon samne */
+        enterCallFullscreen();
+      }
     }else{
       /* background-e jacchi — ghumiye poro na, call jeno ashe */
       startKeepAlive();
@@ -2703,7 +2728,15 @@
     pollCallSignals();
   },1200);
 
-  /* ---- ringtone / ringback (WebAudio, file lage na) ---- */
+  /* ---- ringtone / ringback ----
+     Incoming: phone-er moto jore melodic ringtone loop. <audio>
+     element diye bajay bole app background-e thakleo bajte thake
+     (WebAudio timer background-e throttle hoye theme jeto) +
+     vibration. Tar upore app background-e thakle system
+     notification proti 4.5s-e abar ashe (handleInvite), tai
+     phone-er nijer notification ringtone-o bar bar baje — asol
+     call-er motoi. Audio element block hole WebAudio tone fallback.
+     Outgoing: halka ringback tone. */
   function toneAt(freq,delay,dur,gain){
     try{
       if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
@@ -2718,27 +2751,175 @@
       o.start(t); o.stop(t+dur+0.05);
     }catch(e){}
   }
+  function ringToneBurst(){
+    toneAt(880,0,0.42,0.5); toneAt(1318.5,0,0.42,0.22);
+    toneAt(1174.66,0.46,0.42,0.5); toneAt(1760,0.46,0.42,0.22);
+    toneAt(880,0.92,0.42,0.5); toneAt(1318.5,0.92,0.42,0.22);
+    toneAt(1174.66,1.38,0.42,0.45);
+  }
+  var ringAudio=null, ringAudioUrl='', ringMode=null, ringFallback=false, ringPrimed=false;
+  function makeRingtoneUrl(){
+    if(ringAudioUrl) return ringAudioUrl;
+    /* 4 second-er melodic ringtone WAV code diyei banano, file lage na */
+    var rate=22050, secs=4, n=rate*secs;
+    var buf=new ArrayBuffer(44+n*2), v=new DataView(buf);
+    function wstr(off,str){ for(var i=0;i<str.length;i++) v.setUint8(off+i,str.charCodeAt(i)); }
+    wstr(0,'RIFF'); v.setUint32(4,36+n*2,true); wstr(8,'WAVEfmt ');
+    v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+    v.setUint32(24,rate,true); v.setUint32(28,rate*2,true);
+    v.setUint16(32,2,true); v.setUint16(34,16,true);
+    wstr(36,'data'); v.setUint32(40,n*2,true);
+    var notes=[[659.25,0],[830.61,0.22],[987.77,0.44],[1318.51,0.66],[987.77,1.12],[830.61,1.34],
+      [880,1.68],[1108.73,1.9],[1318.51,2.12],[1760,2.34],[1318.51,2.9],[987.77,3.12]];
+    var samples=new Float32Array(n);
+    notes.forEach(function(note){
+      var f=note[0], start=Math.floor(note[1]*rate), len=Math.floor(0.85*rate);
+      for(var i=0;i<len&&start+i<n;i++){
+        var t=i/rate;
+        var env=Math.min(1,t/0.012)*Math.exp(-t*4.2);
+        samples[start+i]+=env*(Math.sin(2*Math.PI*f*t)*0.72
+          +Math.sin(2*Math.PI*f*2*t)*0.24
+          +Math.sin(2*Math.PI*f*3*t)*0.08);
+      }
+    });
+    var peak=0, i;
+    for(i=0;i<n;i++) if(Math.abs(samples[i])>peak) peak=Math.abs(samples[i]);
+    var scale=peak>0?0.92/peak:1;
+    for(i=0;i<n;i++){
+      var s=Math.max(-1,Math.min(1,samples[i]*scale));
+      v.setInt16(44+i*2,Math.round(s*32767),true);
+    }
+    ringAudioUrl=URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
+    return ringAudioUrl;
+  }
+  function getRingAudio(){
+    if(!ringAudio){
+      ringAudio=new Audio(makeRingtoneUrl());
+      ringAudio.loop=true; ringAudio.preload='auto'; ringAudio.volume=1;
+      ringAudio.setAttribute('playsinline','');
+    }
+    return ringAudio;
+  }
+  function ensureRingAudio(){
+    try{
+      var a=getRingAudio();
+      a.volume=1;
+      if(a.paused){
+        var p=a.play();
+        if(p&&p.then) p.then(function(){ ringFallback=false; },function(){
+          ringFallback=true;
+          if(ringMode===true) ringToneBurst();
+        });
+      }
+    }catch(e){ ringFallback=true; }
+  }
+  /* prothom tap-ei ringtone element unlock kore rakho — pore
+     background-e call ashle autoplay block-e ringtone atkabe na */
+  function primeRingAudio(){
+    if(ringPrimed||ringMode===true) return;
+    ringPrimed=true;
+    try{
+      var a=getRingAudio();
+      a.volume=0;
+      var done=function(){
+        if(ringMode!==true){ try{ a.pause(); a.currentTime=0; }catch(e){} }
+        a.volume=1;
+      };
+      var p=a.play();
+      if(p&&p.then) p.then(done,function(){ a.volume=1; ringPrimed=false; });
+      else done();
+    }catch(e){ ringPrimed=false; }
+  }
+  document.addEventListener('pointerdown',primeRingAudio);
+  /* lockscreen / notification shade-eo call-er naam dekhabe */
+  function setCallMediaSession(mode){
+    if(!('mediaSession' in navigator)||typeof MediaMetadata==='undefined') return;
+    try{
+      var name=(typeof call!=='undefined'&&call)?peerLabel(call):'Bondhu';
+      navigator.mediaSession.metadata=new MediaMetadata({
+        title:mode==='ringing'?name+' call kortese 📞':name+' — call cholche 📞',
+        artist:'Sohol Chat',
+        artwork:[
+          {src:new URL('data:image/png;base64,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',document.baseURI).href,sizes:'512x512',type:'image/png'},
+          {src:new URL('data:image/png;base64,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',document.baseURI).href,sizes:'192x192',type:'image/png'}
+        ]
+      });
+      navigator.mediaSession.playbackState='playing';
+    }catch(e){}
+  }
+  function restoreMediaSession(){
+    if(!('mediaSession' in navigator)) return;
+    try{
+      if(typeof MediaMetadata!=='undefined')
+        navigator.mediaSession.metadata=new MediaMetadata({
+          title:'Sohol Chat',artist:'Background-e call pete ready 📞',
+          artwork:[{src:new URL('data:image/png;base64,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',document.baseURI).href,sizes:'192x192',type:'image/png'}]
+        });
+      navigator.mediaSession.playbackState=(keepAudio&&!keepAudio.paused)?'playing':'none';
+    }catch(e){}
+  }
+  /* call screen puro full-screen — browser bar shoho lukiye jabe.
+     Gesture chara browser block korle chupchap skip, overlay
+     emnitei puro screen jure thake. */
+  function enterCallFullscreen(){
+    try{
+      var ov=callEl('callOverlay');
+      if(!ov||document.fullscreenElement) return;
+      var req=ov.requestFullscreen||ov.webkitRequestFullscreen;
+      if(!req) return;
+      var p;
+      try{ p=req.call(ov,{navigationUI:'hide'}); }
+      catch(e){ p=req.call(ov); }
+      if(p&&p.catch) p.catch(function(){
+        try{
+          var p2=req.call(ov);
+          if(p2&&p2.catch) p2.catch(function(){});
+        }catch(e){}
+      });
+    }catch(e){}
+  }
+  function exitCallFullscreen(){
+    try{
+      var fs=document.fullscreenElement||document.webkitFullscreenElement;
+      if(fs&&fs.id==='callOverlay'){
+        var ex=document.exitFullscreen||document.webkitExitFullscreen;
+        if(ex){
+          var p=ex.call(document);
+          if(p&&p.catch) p.catch(function(){});
+        }
+      }
+    }catch(e){}
+  }
   function startRing(incoming){
+    if(ringMode===incoming&&ringInt){
+      if(incoming) ensureRingAudio();
+      return;
+    }
     stopRing();
+    ringMode=incoming;
     unlockAudio();
+    if(incoming){
+      ensureRingAudio();
+      setCallMediaSession('ringing');
+    }
     var pattern=function(){
       if(incoming){
-        /* jore ringtone: phone bajbe bujha jabe emon volume + harmonic */
-        toneAt(880,0,0.42,0.5); toneAt(1318.5,0,0.42,0.22);
-        toneAt(1174.66,0.46,0.42,0.5); toneAt(1760,0.46,0.42,0.22);
-        toneAt(880,0.92,0.42,0.5); toneAt(1318.5,0.92,0.42,0.22);
-        toneAt(1174.66,1.38,0.42,0.45);
-        if(navigator.vibrate){ try{ navigator.vibrate([550,200,550,200,750]); }catch(e){} }
+        if(navigator.vibrate){ try{ navigator.vibrate([600,250,600,250,800]); }catch(e){} }
+        if(ringAudio&&ringAudio.paused) ensureRingAudio();
+        if(ringFallback) ringToneBurst();
       }else{
         toneAt(440,0,1,0.05); toneAt(480,0,1,0.05);
       }
     };
     pattern();
-    ringInt=setInterval(pattern,incoming?2100:3200);
+    ringInt=setInterval(pattern,incoming?2600:3200);
   }
   function stopRing(){
     if(ringInt) clearInterval(ringInt);
-    ringInt=null;
+    ringInt=null; ringMode=null; ringFallback=false;
+    if(ringAudio&&!ringAudio.paused){
+      try{ ringAudio.pause(); ringAudio.currentTime=0; }catch(e){}
+    }
     if(navigator.vibrate){ try{ navigator.vibrate(0); }catch(e){} }
   }
 
@@ -3006,6 +3187,7 @@
   function markActive(c){
     if(call!==c) return;
     stopRing();
+    setCallMediaSession('active');
     pauseKeepAlive(); /* call cholche — WebRTC connection-i page jagiye rakhbe */
     if(c.renotifyInt){ clearInterval(c.renotifyInt); c.renotifyInt=null; }
     if(c.notif){ try{ c.notif.close(); }catch(e){} c.notif=null; }
@@ -3060,6 +3242,8 @@
   /* ---- cleanup / finish ---- */
   function cleanupCall(c){
     stopRing();
+    exitCallFullscreen();
+    restoreMediaSession();
     document.title=savedTitle;
     if(c.renotifyInt){ clearInterval(c.renotifyInt); c.renotifyInt=null; }
     if(c.notif){ try{ c.notif.close(); }catch(e){} c.notif=null; }
@@ -3122,10 +3306,11 @@
   }
   function renderCall(){
     var ov=callEl('callOverlay');
-    if(!call){ ov.classList.remove('open'); ov.classList.remove('ringing'); return; }
+    if(!call){ ov.classList.remove('open'); ov.classList.remove('ringing'); ov.classList.remove('incoming'); return; }
     var c=call;
     ov.classList.add('open');
     ov.classList.toggle('ringing',c.state==='ringing');
+    ov.classList.toggle('incoming',c.dir==='in'&&c.state==='ringing');
     var peerUser=users[c.peerId]||{id:c.peerId,name:c.peerName};
     callEl('callName').textContent=peerLabel(c);
     setAvatarEl(callEl('callAvatar'),peerUser);
@@ -3196,6 +3381,7 @@
       acked:false,inviteDelivered:false,retryTimers:[],signalRowId:null,
       netTier:netProfile().tier,callStartedAt:Date.now()};
     call=c; renderCall(); startRing(false); /* calling screen + ringback sathe sathe */
+    enterCallFullscreen();
     requestWakeLock();
     sendCallPush(c); /* o app bondho/background-e thakleo push-e jagbe (server ready hole) */
     c.statusInt=setInterval(function(){
@@ -3304,6 +3490,7 @@
       acked:true,retryTimers:[],signalRowId:null,netTier:netProfile().tier};
     delete orphanIce[d.callId];
     call=c; renderCall(); startRing(true);
+    enterCallFullscreen(); /* puro full-screen incoming call */
     requestWakeLock();
     setupPC(c); /* ring howar somoyei ICE gathering shuru, accept-e fast connect */
     /* offer ta ekhoni bosiye dao + mic/camera age theke ready rakho —
@@ -3324,25 +3511,28 @@
       return res;
     },function(err){ c.mediaError=err; return null; });
     document.title='📞 '+peerLabel(c)+' call kortese…';
-    /* app background-e thakuk ba samne — call notification ashbei,
-       ringtone + vibration startRing() thekei cholche */
+    /* App samne thakle full-screen call screen + ringtone-i jothesto.
+       Background-e thakle system notification ashbe — phone-er nijer
+       notification ringtone bajbe, Accept/Decline button shoho. */
     var showCallNotif=function(){
+      if(document.visibilityState==='visible') return;
       c.notif=showSystemNotification(peerLabel(c)+' call kortese 📞',
         (c.kind==='video'?'Video':'Voice')+' call — tap kore accept koro',
-        'sohol-call',{requireInteraction:true,vibrate:[550,200,550,200,750],
+        'sohol-call',{requireInteraction:true,vibrate:[600,250,600,250,800],
           partnerId:c.peerId,callId:c.id,callActions:true});
     };
     showCallNotif();
-    if(navigator.vibrate){ try{ navigator.vibrate([550,200,550,200,750]); }catch(e){} }
-    /* background-e thakle proti 9s-e abar notification + vibration —
-       phone pocket-e thakleo bujha jabe call ashche */
+    if(navigator.vibrate){ try{ navigator.vibrate([600,250,600,250,800]); }catch(e){} }
+    /* background-e thakle proti 4.5s-e abar notification + vibration —
+       phone-er ringtone asol call-er moto bar bar bajbe, pocket-e
+       thakleo bujha jabe call ashche */
     c.renotifyInt=setInterval(function(){
       if(call!==c||c.state!=='ringing'){ clearInterval(c.renotifyInt); c.renotifyInt=null; return; }
       if(document.visibilityState!=='visible'){
         showCallNotif();
-        if(navigator.vibrate){ try{ navigator.vibrate([550,200,550,200,750]); }catch(e){} }
+        if(navigator.vibrate){ try{ navigator.vibrate([600,250,600,250,800]); }catch(e){} }
       }
-    },9000);
+    },4500);
     applyPendingCallAction(c); /* notification theke Accept chaple ekhanei dhora hobe */
     c.ringTimeout=setTimeout(function(){
       if(call===c&&c.state==='ringing'){
@@ -3361,6 +3551,7 @@
       return;
     }
     stopRing();
+    enterCallFullscreen(); /* accept-er tap gesture-e full-screen hobei */
     document.title=savedTitle;
     if(c.renotifyInt){ clearInterval(c.renotifyInt); c.renotifyInt=null; }
     if(c.notif){ try{ c.notif.close(); }catch(e){} c.notif=null; }
@@ -3525,6 +3716,10 @@
   callEl('videoCallBtn').addEventListener('click',function(){ startCall('video'); });
   callEl('callAcceptBtn').addEventListener('click',acceptCall);
   callEl('callDeclineBtn').addEventListener('click',declineCall);
+  /* ringing-er somoy screen-e tap korlei full-screen hoye jabe */
+  callEl('callOverlay').addEventListener('pointerdown',function(){
+    if(call&&call.dir==='in'&&call.state==='ringing') enterCallFullscreen();
+  });
   callEl('callEndBtn').addEventListener('click',hangUp);
   callEl('callMuteBtn').addEventListener('click',function(){
     if(!call) return;
