@@ -45,14 +45,14 @@ self.addEventListener('push', function (e) {
   try { d = e.data ? e.data.json() : {}; } catch (err) {
     try { d = { body: e.data ? e.data.text() : '' }; } catch (err2) {}
   }
-  var isCall = d.type === 'call' || d.tag === 'sohol-call' && d.type !== 'missed-call';
+  var isCall = d.type === 'call' || (d.tag === 'sohol-call' && d.type !== 'missed-call');
   var isMissed = d.type === 'missed-call';
   var title = d.title || (isCall
     ? ((d.fromName || 'Bondhu') + ' call kortese 📞')
     : isMissed ? ('📵 Missed call — ' + (d.fromName || 'Bondhu'))
     : 'Sohol Chat');
   var body = d.body || (isCall
-    ? ((d.kind === 'video' ? 'Video' : 'Voice') + ' call — Accept chaplei kotha hobe')
+    ? ((d.kind === 'video' ? 'Video' : 'Voice') + ' call ashche — Accept ba Decline chap dao')
     : isMissed ? 'Tap kore abar call koro'
     : 'Notun message ashse 💬');
   var opts = {
@@ -95,22 +95,36 @@ self.addEventListener('push', function (e) {
       { action: 'mark-read', title: '✓✓ Mark as read' }
     ];
   }
-  /* Dekhanor age ek-i tag-er / ager call-er sob notification bondho
-     kore dao — tag-replace kono phone-e na holeo ekta-i thakbe.
-     Re-ring push (caller abar pathale) renotify diye abar bajbe,
-     kintu notun kore jombe na. */
+  /* Ekta-i notification thakbe: ek-i call-er notification
+     (Accept/Decline shoho) already thakle seta-i rekhe dao —
+     caller retry push pathaleo duplicate jombe na, badge-e
+     19 ta hobe na. User dismiss kore dile porer retry push-e
+     abar ashbe. Missed-call ele call notification replace hobe,
+     onno call ele purono ta bondho hoye notun ekta ashbe. */
   e.waitUntil(
     self.registration.getNotifications().then(function (list) {
+      var keep = null;
       (list || []).forEach(function (n) {
         var nd = n.data || {};
         var sameCall = (isCall || isMissed) &&
           (String(n.tag || '').indexOf('sohol-call') === 0 ||
            nd.type === 'call' || nd.type === 'missed-call');
-        if (sameCall || n.tag === opts.tag) {
-          try { n.close(); } catch (err) {}
+        if (!sameCall && n.tag !== opts.tag) return;
+        /* Page-er dekhano notification-e declineToken thake na —
+           push-er ta ele seta diye replace koro, jeno app bondho
+           thakleo Decline chaple caller reject pay. Tokhono ekta-i. */
+        if (!keep && d.callId && nd.callId === d.callId &&
+            (nd.declineToken || !d.declineToken) &&
+            ((isCall && nd.type === 'call') ||
+             (isMissed && nd.type === 'missed-call'))) {
+          keep = n; /* ei call-er ekta already ache — seta-i thakuk */
+          return;
         }
+        try { n.close(); } catch (err) {}
       });
-    }).catch(function () {}).then(function () {
+      if (keep) return null;
+      return self.registration.showNotification(title, opts);
+    }).catch(function () {
       return self.registration.showNotification(title, opts);
     })
   );
