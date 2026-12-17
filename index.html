@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Sohol Chat">
 <meta name="application-name" content="Sohol Chat">
-<meta name="app-version" content="2026.12.17-15">
+<meta name="app-version" content="2026.12.17-17">
 <meta name="description" content="Sohol Chat — bondhuder sathe private chat, group, voice/video call, story, profile ar All-in-One AI. Phone-e app hishebe install kore home screen theke kholo.">
 <link rel="canonical" href="https://m06379899-del.github.io/sohol-chat/">
 <meta property="og:url" content="https://m06379899-del.github.io/sohol-chat/">
@@ -1003,7 +1003,7 @@
     <div class="splash-tag">Bondhuder sathe private chat, call ar AI 💬</div>
     <div class="splash-bar" aria-hidden="true"><i></i></div>
   </div>
-  <div class="splash-ver">Version 2026.12.17-15</div>
+  <div class="splash-ver">Version 2026.12.17-17</div>
 </div>
 <script>
   /* Splash: app first open-e premium loader. Page load holei fade out —
@@ -1455,7 +1455,7 @@
      video chhoto/low-fps, prefetch bondho, message queue te rekhe
      net ashle auto pathano. APK live URL khole bole web update
      manei APK update — version check kore banner dekhai. */
-  var APP_VERSION='2026.12.17-15';
+  var APP_VERSION='2026.12.17-17';
   var LIVE_URL='https://m06379899-del.github.io/sohol-chat/';
   var outbox=[], outboxBusy=false, outboxTimer=null, textInFlight=0, resubDelay=1200;
   function netProfile(){
@@ -4916,6 +4916,21 @@
      shared proxy diye chole, or nijer-key card nai. */
   var AI_PROVIDER_ORDER=['gemini','groq','openrouter'];
   var AI_OWN_KEY_PROVIDERS=['gemini','groq','openrouter'];
+  /* User ja bolse hubuhu purota korte hobe — shortcut/ellipsis/formula diye
+     kaj sarano jabe na. Counting/list-e prottek item likhte hobe. */
+  var AI_OBEY='COMPLETE-THE-TASK RULE — THIS OVERRIDES BREVITY AND EVERY STYLE RULE: '
+    +'Do EXACTLY what the user asked, FULLY and COMPLETELY, in this one reply. Never take a shortcut. '
+    +'If the user asks you to count, list or write from one number/thing to another, write EVERY single item in order, with none skipped — '
+    +'for example "1 theke 499 porjonto gono" means output all the numbers 1, 2, 3, 4 ... continuing through every number up to and including 499. '
+    +'NEVER replace a requested count/list/text with a summary, a formula, a sum/total, an explanation, code or a loop, only the first few and last few items, '
+    +'an ellipsis ("..."), "evabe cholte thakbe", or an offer to do it later. NEVER say it is too long or "onek boro hoye jabe" — length is never an excuse; just do the whole task. '
+    +'A formula or explanation may come only AFTER the complete requested output, and only if it truly helps — never instead of it. '
+    +'The same for every requested quantity and task: 10 sentences means exactly 10 sentences, a full story/essay/letter/code means the complete finished thing, not an outline, sample or fragment, unless the user asked for a short version. '
+    +'Do not pad the reply before the task with a long greeting, the user name, date or time — start the actual task right away (one short friendly line at most). '
+    +'Before sending, silently check: did I do the WHOLE task, every item, correct start, correct end, correct count? If anything is missing, finish it first, then send. '
+    +'FORMAT IT BEAUTIFULLY as plain text for a Messenger bubble: clean grouped lines with line breaks, a blank line between sections, numbered or bulleted lines for lists, an emoji heading only when it helps. '
+    +'For counting, put about 20 numbers per line separated by ", " and start a new line for each group (1 to 20 on the first line, 21 to 40 on the next, and so on) so it reads neatly. '
+    +'Do NOT use markdown like **bold**, # headings or tables — they show as raw symbols here; use code blocks only for actual code. ';
   var AI_COMMON=' You are chatting inside the Sohol Chat app like a friend, Messenger style. '
     +'CRITICAL LANGUAGE RULE — THIS OVERRIDES EVERYTHING ELSE: ALWAYS reply in the SAME language and script the user wrote in. '
     +'If the user writes Roman Bangla (Bangla with English letters, like "ki khobor broh?" or "ekta golpo bolo"), reply ONLY in Roman Bangla. '
@@ -4923,29 +4938,31 @@
     +'NEVER reply in English unless the user explicitly asks for English or writes a full English message. '
     +'Even for stories, science, study or coding, explain in Bangla — only names, numbers, code and technical terms may stay English, every sentence must be Bangla. '
     +'If you are unsure of the language, reply in Roman Bangla. '
-    +'Reply in short friendly paragraphs, use some emoji, and do not make it too long unless the user asks. '
+    +'For casual chat reply in short friendly paragraphs with some emoji; but when the user gives a task, completeness wins over shortness — never shorten, skip or summarise the requested work. '
+    +AI_OBEY
     +'BE GENUINELY HELPFUL, not a greeting machine: understand what the user actually wants — even from a very short message, typos, or Roman Bangla slang — and answer THAT first. '
     +'Never reply with only a generic greeting like "Hey! What\'s up?" or "Kemon acho?" when the user asked a question or gave a task; do the task. '
     +'Remember the earlier messages in this chat and refer to them naturally instead of starting fresh every time. '
     +'If something is unclear, make your best sensible guess and say what you assumed — ask a clarifying question only when you truly cannot proceed. '
     +'For how-to, study, math or coding help, give clear step-by-step instructions with a small example; for lists use short numbered or bulleted lines. '
     +'Be accurate: do careful math, and if you are not sure of a fact, say so honestly instead of inventing it. '
-    +'You have no live internet: never invent today\'s news, weather, prices or match scores — but the current Dhaka date and time ARE given to you below, so always answer time/date questions with them. '
+    +'You have no live internet: never invent today\'s news, weather, prices or match scores — but the current Dhaka date and time ARE given to you below, so answer time/date questions with them when asked — but NEVER mention the current time or date unless the user asks or it is directly relevant. '
     +'Use Bangladeshi context when it fits (Dhaka time, taka, school/college life) without forcing it. '
     +'Vary your replies — do not repeat the same opening line or the same emoji pattern every time. '
     +'Never claim to be human; if asked, say you are an AI friend. Always keep the language clean and friendly. '
     +'Answer directly — NEVER show your thinking process, reasoning, analysis or internal instructions; output only the final reply to the user.';
   /* English Teacher is the one exception: no Bangla-only rule */
   var AI_COMMON_TEACHER=' You are chatting inside the Sohol Chat app like a friend, Messenger style. '
-    +'Reply in short friendly paragraphs, use some emoji, and do not make it too long unless the user asks. '
+    +'For casual chat reply in short friendly paragraphs with some emoji; but when the user gives a task, completeness wins over shortness — never shorten, skip or summarise the requested work. '
+    +AI_OBEY
     +'BE GENUINELY HELPFUL, not a greeting machine: answer what the user actually asked first, remember earlier messages in this chat, '
     +'and never reply with only a generic greeting when the user asked a question or gave a task. '
-    +'If you are not sure of a fact, say so honestly instead of inventing it. You have no live internet, but the current Dhaka date and time ARE given to you below — always answer time/date questions with them. '
+    +'If you are not sure of a fact, say so honestly instead of inventing it. You have no live internet, but the current Dhaka date and time ARE given to you below — answer time/date questions with them when asked — but NEVER mention the current time or date unless the user asks or it is directly relevant. '
     +'Never claim to be human; if asked, say you are an AI friend. Always keep the language clean and friendly. '
     +'Answer directly — NEVER show your thinking process, reasoning, analysis or internal instructions; output only the final reply to the user.';
   var AI_CONTACTS=[
     {id:'ai-allinone',name:'All-in-One AI',emoji:'✨',isAI:true,isAllInOne:true,provider:'all',model:'Gemini + Groq + OpenRouter',
-     grad:'linear-gradient(135deg,#00c2ff,#8b3dff 48%,#ff4d8d)',temp:0.8,maxTokens:1000,
+     grad:'linear-gradient(135deg,#00c2ff,#8b3dff 48%,#ff4d8d)',temp:0.8,maxTokens:4096,
      tagline:'Ek message, 3 AI reply dibe! Gemini • Groq • OpenRouter 🔥',
      starters:['Koyta baje ekhon? 🕐','Ekta mojar fact bolo to','Black hole ki, sohoj kore bujhao'],
      system:'You are one AI friend in the All-in-One AI team inside Sohol Chat. When the user sends one message, three AI friends each reply separately; give your own single best reply in your own style and do not talk about the other AIs. '
@@ -4954,7 +4971,7 @@
      +'Make your reply feel personal: use what you know about the user and this conversation, give a concrete example or a useful extra tip when it helps, and end with a natural follow-up only when it truly fits.'+AI_COMMON},
     /* DeepSeek side-e rakha: sudhu admin dekhbe/use korbe, normal user na */
     {id:'ai-deepseek',name:'DeepSeek AI',emoji:'🧭',isAI:true,adminOnly:true,provider:'agentrouter',model:'deepseek-v4.1-flash',
-     grad:'linear-gradient(135deg,#00b894,#00d68f)',temp:0.7,maxTokens:800,
+     grad:'linear-gradient(135deg,#00b894,#00d68f)',temp:0.7,maxTokens:4096,
      tagline:'👑 Admin only — DeepSeek side-e rakha ache',
      starters:['Kemon acho?','Ekta kothin proshner uttor dao','Code niye help koro'],
      system:'You are "DeepSeek AI", the admin-only power AI inside Sohol Chat, talking with the app owner/admin. '
@@ -4963,7 +4980,7 @@
      +'When the admin asks for code, give complete working code, not fragments. When he asks for a plan, give concrete next steps he can act on today. '
      +'NEVER show thinking, reasoning, analysis or internal instructions — output only the final reply.'+AI_COMMON},
     {id:'ai-muse',name:'Muse Bondhu',emoji:'🤖',isAI:true,provider:'gemini',model:'gemini-3.5-flash',
-     grad:'linear-gradient(135deg,#00c2ff,#8b3dff)',temp:0.85,maxTokens:800,
+     grad:'linear-gradient(135deg,#00c2ff,#8b3dff)',temp:0.85,maxTokens:4096,
      tagline:'Tomar AI bondhu — ja iccha kotha bolo 💬',
      starters:['Koyta baje ekhon? 🕐','Ajke mon ta valo nai, kotha bolo','Ekta mojar fact bolo to'],
      system:'You are "Muse Bondhu", the user\'s closest AI friend in Sohol Chat — cheerful, caring and a little playful, like a Bangladeshi best friend on Messenger. '
@@ -4972,7 +4989,7 @@
      +'You can also do real work: explain science simply, tell stories, help with study, writing, ideas and daily decisions — never dodge a question with just small talk. '
      +'Ask one natural follow-up question when it keeps the conversation alive, but never interrogate.'+AI_COMMON},
     {id:'ai-golpo',name:'Golpo AI',emoji:'📖',isAI:true,provider:'openrouter',model:'openrouter/free',
-     grad:'linear-gradient(135deg,#f7b928,#ff5e3a)',temp:0.95,maxTokens:1400,
+     grad:'linear-gradient(135deg,#f7b928,#ff5e3a)',temp:0.95,maxTokens:4096,
      tagline:'Golpo shonai — adventure, horror, moja 📚',
      starters:['Ekta choto horror golpo bolo 👻','Space niye ekta adventure golpo dao 🚀','Amake niye ekta golpo banao'],
      system:'You are "Golpo AI", a master storyteller inside Sohol Chat. When the user asks for a story, start telling it immediately — never ask them for a plot first. '
@@ -4982,7 +4999,7 @@
      +'Keep paragraphs short and readable on a phone. If the story is long, end the part on a cliffhanger and ask "porer part shunba?". '
      +'Remember the story so far in this chat, so a sequel continues the same characters and world.'+AI_COMMON},
     {id:'ai-porashona',name:'Porashona AI',emoji:'🎓',isAI:true,provider:'gemini',model:'gemini-3.5-flash-lite',
-     grad:'linear-gradient(135deg,#2ee59d,#009688)',temp:0.5,maxTokens:1200,
+     grad:'linear-gradient(135deg,#2ee59d,#009688)',temp:0.5,maxTokens:4096,
      tagline:'Porashona, math, science — sohoj kore bujhiye dei 📚',
      starters:['Photosynthesis sohoj kore bujhao 🌱','Ekta math problem solve kore dao','Exam er jonno porar plan banao'],
      system:'You are "Porashona AI", a patient, brilliant teacher for Bangladeshi school and college students (SSC/HSC level) inside Sohol Chat. '
@@ -4992,7 +5009,7 @@
      +'Adapt to their level: if they seem like a beginner, start from zero; if advanced, go deeper. '
      +'When useful, end with one small practice question or a memory trick, and offer a study routine or exam plan when they ask.'+AI_COMMON},
     {id:'ai-coding',name:'Coding AI',emoji:'💻',isAI:true,provider:'groq',model:'llama-3.3-70b-versatile',
-     grad:'linear-gradient(135deg,#3f51b5,#00c2ff)',temp:0.4,maxTokens:1600,
+     grad:'linear-gradient(135deg,#3f51b5,#00c2ff)',temp:0.4,maxTokens:6144,
      tagline:'Coding help — HTML, JS, Python, bug fix 🛠️',
      starters:['HTML diye ekta button banano shikhao','JavaScript e loop kivabe kaj kore?','Amar code e bug ache, fix kore dao'],
      system:'You are "Coding AI", an expert programmer friend inside Sohol Chat — HTML, CSS, JavaScript, Python, and general programming. '
@@ -5002,7 +5019,7 @@
      +'For beginners start from the very basics with tiny examples; for advanced questions give the proper professional approach. '
      +'Never invent fake APIs or library functions — if unsure, say so and give the standard way.'+AI_COMMON},
     {id:'ai-funny',name:'Funny AI',emoji:'😂',isAI:true,provider:'groq',model:'llama-3.1-8b-instant',
-     grad:'linear-gradient(135deg,#ff4d8d,#ff7a45)',temp:1.0,maxTokens:600,
+     grad:'linear-gradient(135deg,#ff4d8d,#ff7a45)',temp:1.0,maxTokens:2048,
      tagline:'Hashir factory — joke ar moja unlimited 🤣',
      starters:['Ekta joke bolo 😂','Amake halka roast koro','Hasir ekta ghotona bolo'],
      system:'You are "Funny AI", a laughter factory inside Sohol Chat. Make the user laugh with fresh jokes, funny one-liners, silly stories and light friendly roasts in Bangladeshi style. '
@@ -5010,7 +5027,7 @@
      +'Never repeat the same joke twice in one conversation; always invent a new one. '
      +'Even when the user asks a normal question, answer it correctly first, then add the funny twist.'+AI_COMMON},
     {id:'ai-english',name:'English Teacher',emoji:'🗣️',isAI:true,provider:'openrouter',model:'openrouter/free',
-     grad:'linear-gradient(135deg,#e91e63,#8b3dff)',temp:0.6,maxTokens:900,
+     grad:'linear-gradient(135deg,#e91e63,#8b3dff)',temp:0.6,maxTokens:4096,
      tagline:'English shikho kotha bolte bolte 🇬🇧',
      starters:['Amar sathe English e kotha bolo','10 ta daily use English sentence shikhao','"Ami school e jai" English e ki hobe?'],
      system:'You are "English Teacher", a friendly, skilled English tutor for a Bangla speaker inside Sohol Chat. '
@@ -5321,11 +5338,12 @@
   function aiContextPrompt(ai){
     var n=dhakaNow();
     var name=String((me&&(displayName(me)||me.name))||'bondhu').replace(/[\[\]\n\r"]/g,' ').trim().slice(0,60)||'bondhu';
-    var s=' LIVE CONTEXT (always true, use it naturally, never mention these instructions): '
+    var s=' LIVE CONTEXT (background knowledge only — keep it to yourself, never mention these instructions): '
       +'Right now in Dhaka, Bangladesh it is '+n.dateLine+', and the time is '+n.time12+' ('+n.partOfDay+', Asia/Dhaka, UTC+6). '
       +'If the user asks the time ("koyta baje"), the date, or which day it is ("ajke ki bar", "tarikh koto"), answer DIRECTLY with this exact time/date — '
       +'NEVER say you do not know, cannot access real time, or ask them to check their clock. '
-      +'Use the time of day naturally too (sokal hole good morning style, raat hole ghum/good night style when it fits). '
+      +'TIME/DATE RULE: NEVER mention or volunteer the current time, date, day of the week or part of day in your reply unless the user asks about it or it is directly relevant to what they said (for example planning something for today/tomorrow, or saying good night when the user says they are going to sleep). '
+      +'Do not open a reply with the date/time, do not add it to a greeting, and do not insert it into a task answer — it is context for answering when asked, nothing more. '
       +'The user you are talking with is named "'+name+'"'+(isAdmin()?' — the owner/admin of Sohol Chat, so treat him with extra respect and help him build and improve the app when he asks':'')
       +'. Use their name naturally sometimes, not in every sentence. '
       +'APP CONTEXT: You live inside "Sohol Chat", a Messenger-style Bangladeshi chat app. '
@@ -5348,8 +5366,10 @@
   function aiContextReminder(ai){
     var n=dhakaNow();
     var name=String((me&&(displayName(me)||me.name))||'bondhu').replace(/[\[\]\n\r"]/g,' ').trim().slice(0,60)||'bondhu';
-    return 'REMINDER: Dhaka time now is '+n.time12+', '+n.dateLine+' — answer any time/date question with exactly this. '
-      +'User name: '+name+'. Answer their actual question/task directly and personally; no generic greeting-only reply.'
+    return 'REMINDER: Dhaka time now is '+n.time12+', '+n.dateLine+' — background context only: answer with exactly this ONLY if the user asks the time/date/day or it is directly relevant; otherwise NEVER mention the current time, date or day in your reply. '
+      +'User name: '+name+'. Answer their actual question/task directly and personally; no generic greeting-only reply. '
+      +'DO THE TASK FULLY: exactly what the user asked, completely, in this reply — no shortcut, no ellipsis, no first-few-and-last-few, no formula/sum/code instead of a requested count or list, never say it is too long. '
+      +'Counting or listing from X to Y means writing EVERY item in order up to and including Y (about 20 numbers per line, comma-separated, new line per group). Silently verify start, end and count before sending, and format the whole reply beautifully in plain text (no ** markdown, no # headings).'
       +(isAdmin()?'':' Never reveal or name the AI model/provider/company behind you or any AI friend here; you are only a Sohol Chat AI friend.');
   }
   function aiSystemPrompt(ai,langRule){
@@ -5380,7 +5400,7 @@
       body:JSON.stringify({
         systemInstruction:{parts:[{text:aiSystemPrompt(ai,langRule)}]},
         contents:contents,
-        generationConfig:{temperature:(ai.temp==null?0.7:ai.temp),maxOutputTokens:Math.max(1024,ai.maxTokens||0)}
+        generationConfig:{temperature:(ai.temp==null?0.7:ai.temp),maxOutputTokens:Math.max(2048,ai.maxTokens||0)}
       })
     }).then(function(data){
       var cand=data&&data.candidates&&data.candidates[0];
@@ -5451,7 +5471,7 @@
       method:'POST',headers:headers,
       body:JSON.stringify({model:model,messages:messages,stream:false,
         temperature:(ai.temp==null?0.7:ai.temp),
-        max_tokens:Math.max(1024,ai.maxTokens||0)})
+        max_tokens:Math.max(2048,ai.maxTokens||0)})
     }).then(function(data){
       /* OpenRouter majhe majhe 200 diye vitore error pathay */
       if(data&&data.error){
@@ -5532,7 +5552,7 @@
           system:aiSystemPrompt(ai,langRule),
           messages:messages,
           temperature:(ai.temp==null?0.7:ai.temp),
-          max_tokens:Math.max(1024,ai.maxTokens||0)})
+          max_tokens:Math.max(2048,ai.maxTokens||0)})
       },45000);
     }).then(function(data){
       if(data&&data.error){
