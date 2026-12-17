@@ -57,7 +57,9 @@ self.addEventListener('push', function (e) {
     : 'Notun message ashse 💬');
   var opts = {
     body: body,
-    tag: d.tag || (isCall || isMissed ? 'sohol-call' : 'sohol-chat'),
+    /* Call/missed hole tag sobsomoy ek-i 'sohol-call' — server jai
+       pathak, ager ta replace hobe (renotify), duplicate jombe na */
+    tag: (isCall || isMissed) ? 'sohol-call' : (d.tag || 'sohol-chat'),
     renotify: true, /* prottek re-ring push-e abar bajbe + screen jagbe */
     silent: false, /* phone-er notification ringtone bajbei */
     timestamp: Date.now(),
@@ -93,7 +95,25 @@ self.addEventListener('push', function (e) {
       { action: 'mark-read', title: '✓✓ Mark as read' }
     ];
   }
-  e.waitUntil(self.registration.showNotification(title, opts));
+  /* Dekhanor age ek-i tag-er / ager call-er sob notification bondho
+     kore dao — tag-replace kono phone-e na holeo ekta-i thakbe.
+     Re-ring push (caller abar pathale) renotify diye abar bajbe,
+     kintu notun kore jombe na. */
+  e.waitUntil(
+    self.registration.getNotifications().then(function (list) {
+      (list || []).forEach(function (n) {
+        var nd = n.data || {};
+        var sameCall = (isCall || isMissed) &&
+          (String(n.tag || '').indexOf('sohol-call') === 0 ||
+           nd.type === 'call' || nd.type === 'missed-call');
+        if (sameCall || n.tag === opts.tag) {
+          try { n.close(); } catch (err) {}
+        }
+      });
+    }).catch(function () {}).then(function () {
+      return self.registration.showNotification(title, opts);
+    })
+  );
 });
 
 /* subscription bodle gele page-ke janao, page server-e abar pathabe */
@@ -115,6 +135,18 @@ self.addEventListener('pushsubscriptionchange', function (e) {
 /* ---- notification click / Accept / Decline ---- */
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
+  /* ek-i call-er baki duplicate thakle seguloo clear */
+  if (String(e.notification.tag || '').indexOf('sohol-call') === 0) {
+    e.waitUntil(self.registration.getNotifications().then(function (list) {
+      (list || []).forEach(function (n) {
+        var nd = n.data || {};
+        if (String(n.tag || '').indexOf('sohol-call') === 0 ||
+            nd.type === 'call' || nd.type === 'missed-call') {
+          try { n.close(); } catch (err) {}
+        }
+      });
+    }).catch(function () {}));
+  }
   var d = e.notification.data || {};
   var action = e.action || 'open';
   if (action === 'mark-read') {
