@@ -10,6 +10,40 @@
 var BC_NAME = 'sohol-chat-sw';
 var ICON = 'icon-192.png'; /* SW-r pashei ache (assets/) */
 
+/* Sesh hoye jawa call-er id: cancel/missed/decline pawar pore late
+   call push ele seta ar ring korbe na (missed hoye dekhabe).
+   App samne ache kina page BroadcastChannel-e janay — samne thakle
+   message push-e alada notification dekhai na (duplicate). */
+var deadCalls = {};
+var appVisibleAt = 0;
+function markDead(callId) {
+  if (!callId) return;
+  deadCalls[callId] = Date.now();
+  Object.keys(deadCalls).forEach(function (k) {
+    if (Date.now() - deadCalls[k] > 600000) delete deadCalls[k];
+  });
+}
+try {
+  var swBc = new BroadcastChannel(BC_NAME);
+  swBc.onmessage = function (e) {
+    var d = e.data || {};
+    if (d.type === 'call-dead' && d.callId) {
+      markDead(d.callId);
+      /* page-e accept/decline/sesh — ei call-er notification bondho */
+      self.registration.getNotifications().then(function (list) {
+        (list || []).forEach(function (n) {
+          var nd = n.data || {};
+          if (nd.callId === d.callId && nd.type === 'call') {
+            try { n.close(); } catch (err) {}
+          }
+        });
+      }).catch(function () {});
+    } else if (d.type === 'app-state') {
+      appVisibleAt = d.visible ? Date.now() : 0;
+    }
+  };
+} catch (e) {}
+
 function bcPost(msg) {
   try {
     var bc = new BroadcastChannel(BC_NAME);
@@ -45,13 +79,48 @@ self.addEventListener('push', function (e) {
   try { d = e.data ? e.data.json() : {}; } catch (err) {
     try { d = { body: e.data ? e.data.text() : '' }; } catch (err2) {}
   }
-  var isCall = d.type === 'call' || (d.tag === 'sohol-call' && d.type !== 'missed-call');
-  var isMissed = d.type === 'missed-call';
-  var title = d.title || (isCall
+  var isCall = d.type === 'call' || (d.tag === 'sohol-call' && d.type !== 'missed-call' && d.type !== 'call-cancel');
+  var isMissed = d.type === 'missed-call' || d.type === 'call-cancel';
+  /* Caller kete deyar pore late call push: ring na kore missed
+     dekhabe. Push onek purono holeo (phone off chilo) same. */
+  if (isCall && d.callId && deadCalls[d.callId]) { isCall = false; isMissed = true; }
+  if (isCall && d.ts && Date.now() - Number(d.ts) > 70000) { isCall = false; isMissed = true; }
+  if (isMissed && d.callId) {
+    markDead(d.callId);
+    /* app khola thakle vitore ring bajte thakleo ekhoni bondho */
+    bcPost({ type: 'call-cancelled', callId: d.callId });
+  }
+  if (isCall) {
+    /* app khola thakle invite signal row poll kore ring UI anbe */
+    bcPost({ type: 'call-push', callId: d.callId || '' });
+  }
+  /* App samne khola thakle message push-e alada system notification
+     na — message app-ei dekhche, duplicate notification hobe na.
+     (userVisibleOnly bole ekta silent dekhiye sathe sathe bondho.) */
+  if (!isCall && !isMissed && appVisibleAt && Date.now() - appVisibleAt < 15000) {
+    e.waitUntil(
+      self.registration.showNotification(d.title || 'Sohol Chat', {
+        body: d.body || '', tag: d.tag || 'sohol-chat', silent: true,
+        icon: ICON, badge: ICON, data: { type: 'message' }
+      }).then(function () {
+        return self.registration.getNotifications();
+      }).then(function (list) {
+        (list || []).forEach(function (n) {
+          if (n.tag === (d.tag || 'sohol-chat')) { try { n.close(); } catch (err) {} }
+        });
+      }).catch(function () {})
+    );
+    return;
+  }
+  var title = (isMissed && d.type === 'call')
+    ? ('📵 Missed call — ' + (d.fromName || 'Bondhu'))
+    : d.title || (isCall
     ? ((d.fromName || 'Bondhu') + ' call kortese 📞')
     : isMissed ? ('📵 Missed call — ' + (d.fromName || 'Bondhu'))
     : 'Sohol Chat');
-  var body = d.body || (isCall
+  var body = (isMissed && d.type === 'call')
+    ? 'Tap kore abar call koro'
+    : d.body || (isCall
     ? ((d.kind === 'video' ? 'Video' : 'Voice') + ' call ashche — Accept ba Decline chap dao')
     : isMissed ? 'Tap kore abar call koro'
     : 'Notun message ashse 💬');
@@ -172,6 +241,7 @@ self.addEventListener('notificationclick', function (e) {
     bcPost({ type: 'call-action', action: action, callId: d.callId || '', partnerId: d.partnerId || '' });
   }
   if (d.type === 'call' && action === 'decline') {
+    markDead(d.callId || '');
     /* WhatsApp-er moto: app na khulei decline. App bondho thakle
        BroadcastChannel pouchabe na, tai server diye caller ke
        reject signal pathiye dao. */
