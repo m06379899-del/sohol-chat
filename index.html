@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Sohol Chat">
 <meta name="application-name" content="Sohol Chat">
-<meta name="app-version" content="2026.12.17-19">
+<meta name="app-version" content="2026.12.17-20">
 <meta name="description" content="Sohol Chat — bondhuder sathe private chat, group, voice/video call, story, profile ar All-in-One AI. Phone-e app hishebe install kore home screen theke kholo.">
 <link rel="canonical" href="https://m06379899-del.github.io/sohol-chat/">
 <meta property="og:url" content="https://m06379899-del.github.io/sohol-chat/">
@@ -984,6 +984,47 @@
     .list-head h2{font-size:19px}
     .list-head-row .icon-btn{width:33px;height:33px;border-radius:11px}
   }
+
+  /* ===== bubble overflow + boro emoji fix =====
+     Long file name bubble-er baire beriye screen chere jeto
+     (inline span-e nowrap chilo, ellipsis kaj korto na), missed-call
+     bubble-o kete jeto, emoji-only 47px onek boro lagto.
+     Ekhon row/col/bubble sob max-width-e atka, file name ellipsis,
+     meta line wrap, emoji choto — side scroll hobe na. */
+  #scrollBox{overflow-x:hidden}
+  #messages{width:100%;min-width:0;overflow-x:clip}
+  .row{min-width:0;max-width:min(78%,100%)}
+  .col{flex:1 1 auto;max-width:100%}
+  .bubble{max-width:100%;min-width:0;overflow-wrap:anywhere}
+  .bubble.emoji-only{font-size:32px;line-height:1.2;padding:1px 3px;white-space:normal}
+  .bubble.emoji-only.emoji-many{font-size:25px}
+  .sender-name{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .quote{max-width:100%;overflow-wrap:anywhere}
+  .call-log-hint{overflow-wrap:anywhere}
+  .file-card,.expired-card{width:min(300px,74vw);min-width:0;max-width:100%}
+  .file-meta{overflow:hidden}
+  .file-name{display:block;max-width:100%}
+  .file-sub{display:block;white-space:normal;overflow-wrap:anywhere}
+  .voice-card{width:min(262px,74vw);min-width:0;max-width:100%}
+  .voice-bars{min-width:0;overflow:hidden}
+  .msg-img{max-width:min(320px,72vw);height:auto}
+  .media-meta{max-width:min(300px,74vw);overflow-wrap:anywhere;word-break:break-word}
+  .time,.fail-note,.queue-note{max-width:100%;overflow-wrap:anywhere}
+  @media (max-width:560px){
+    .row{max-width:86%}
+    #messages{padding:14px 12px 4px}
+    .bubble{font-size:15px;padding:9px 13px}
+    .bubble.file-bubble,.bubble.voice-bubble{padding:7px}
+    .bubble.emoji-only{padding:1px 3px}
+  }
+  @media (max-width:430px){
+    .chat-head{gap:5px;padding:10px 9px}
+    .chat-head .avatar{width:37px;height:37px;font-size:16px}
+    #backBtn{width:34px;height:34px;border-radius:11px}
+    .head-btn,#themeBtn{width:34px;height:34px;border-radius:11px;font-size:15px}
+    .chat-head-text h3{font-size:15.5px}
+    .chat-head-text p{font-size:11.5px}
+  }
 </style>
 </head>
 <body>
@@ -1003,7 +1044,7 @@
     <div class="splash-tag">Bondhuder sathe private chat, call ar AI 💬</div>
     <div class="splash-bar" aria-hidden="true"><i></i></div>
   </div>
-  <div class="splash-ver">Version 2026.12.17-19</div>
+  <div class="splash-ver">Version 2026.12.17-20</div>
 </div>
 <script>
   /* Splash: app first open-e premium loader. Page load holei fade out —
@@ -1455,7 +1496,7 @@
      video chhoto/low-fps, prefetch bondho, message queue te rekhe
      net ashle auto pathano. APK live URL khole bole web update
      manei APK update — version check kore banner dekhai. */
-  var APP_VERSION='2026.12.17-19';
+  var APP_VERSION='2026.12.17-20';
   var LIVE_URL='https://m06379899-del.github.io/sohol-chat/';
   var outbox=[], outboxBusy=false, outboxTimer=null, textInFlight=0, resubDelay=1200;
   function netProfile(){
@@ -1605,6 +1646,10 @@
     if(t.length>10) return false;
     try{ return /^(\p{Extended_Pictographic}|\uFE0F|\u200D|\s)+$/u.test(t); }
     catch(e){ return false; }
+  }
+  function emojiCount(text){
+    try{ var m=String(text).match(/\p{Extended_Pictographic}/gu); return m?m.length:0; }
+    catch(e){ return 0; }
   }
   function fmtSize(n){
     n=Number(n)||0;
@@ -6721,7 +6766,7 @@
     }
     var bubble=document.createElement('div');
     var kind=m.kind||'text';
-    bubble.className='bubble'+(kind==='text'&&isEmojiOnly(m.text)?' emoji-only':'')
+    bubble.className='bubble'+(kind==='text'&&isEmojiOnly(m.text)?' emoji-only'+(emojiCount(m.text)>1?' emoji-many':''):'')
       +(kind==='file'?' file-bubble':'')+(kind==='voice'?' voice-bubble':'')
       +(isPending?' pending':'')+(m._failed?' failed':'')+(m._aiNote?' ai-note-bubble':'');
     if(m._deleted){
@@ -6856,6 +6901,7 @@
     if(kind==='file'){
       var link=document.createElement('a');
       link.className='file-card';
+      link.title=m.file_name||'File';
       if(url){ link.href=url; link.target='_blank'; link.rel='noopener'; link.setAttribute('download',m.file_name||'file'); }
       var sizeTxt=(m._size?fmtSize(m._size):'Tap kore download koro')+(m._cached?' • 📱 cache-e ache':'');
       link.innerHTML='<span class="file-ico">📎</span><span class="file-meta">'
