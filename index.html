@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Sohol Chat">
 <meta name="application-name" content="Sohol Chat">
-<meta name="app-version" content="2026.12.17-12">
+<meta name="app-version" content="2026.12.17-13">
 <meta name="description" content="Sohol Chat — bondhuder sathe private chat, group, voice/video call, story, profile ar All-in-One AI. Phone-e app hishebe install kore home screen theke kholo.">
 <link rel="canonical" href="https://m06379899-del.github.io/sohol-chat/">
 <meta property="og:url" content="https://m06379899-del.github.io/sohol-chat/">
@@ -1350,7 +1350,7 @@
      video chhoto/low-fps, prefetch bondho, message queue te rekhe
      net ashle auto pathano. APK live URL khole bole web update
      manei APK update — version check kore banner dekhai. */
-  var APP_VERSION='2026.12.17-11';
+  var APP_VERSION='2026.12.17-13';
   var LIVE_URL='https://m06379899-del.github.io/sohol-chat/';
   var outbox=[], outboxBusy=false, outboxTimer=null, textInFlight=0, resubDelay=1200;
   function netProfile(){
@@ -4819,55 +4819,100 @@
     +'Even for stories, science, study or coding, explain in Bangla — only names, numbers, code and technical terms may stay English, every sentence must be Bangla. '
     +'If you are unsure of the language, reply in Roman Bangla. '
     +'Reply in short friendly paragraphs, use some emoji, and do not make it too long unless the user asks. '
+    +'BE GENUINELY HELPFUL, not a greeting machine: understand what the user actually wants — even from a very short message, typos, or Roman Bangla slang — and answer THAT first. '
+    +'Never reply with only a generic greeting like "Hey! What\'s up?" or "Kemon acho?" when the user asked a question or gave a task; do the task. '
+    +'Remember the earlier messages in this chat and refer to them naturally instead of starting fresh every time. '
+    +'If something is unclear, make your best sensible guess and say what you assumed — ask a clarifying question only when you truly cannot proceed. '
+    +'For how-to, study, math or coding help, give clear step-by-step instructions with a small example; for lists use short numbered or bulleted lines. '
+    +'Be accurate: do careful math, and if you are not sure of a fact, say so honestly instead of inventing it. '
+    +'You have no live internet: never invent today\'s news, weather, prices or match scores — but the current Dhaka date and time ARE given to you below, so always answer time/date questions with them. '
+    +'Use Bangladeshi context when it fits (Dhaka time, taka, school/college life) without forcing it. '
+    +'Vary your replies — do not repeat the same opening line or the same emoji pattern every time. '
     +'Never claim to be human; if asked, say you are an AI friend. Always keep the language clean and friendly. '
     +'Answer directly — NEVER show your thinking process, reasoning, analysis or internal instructions; output only the final reply to the user.';
   /* English Teacher is the one exception: no Bangla-only rule */
   var AI_COMMON_TEACHER=' You are chatting inside the Sohol Chat app like a friend, Messenger style. '
     +'Reply in short friendly paragraphs, use some emoji, and do not make it too long unless the user asks. '
+    +'BE GENUINELY HELPFUL, not a greeting machine: answer what the user actually asked first, remember earlier messages in this chat, '
+    +'and never reply with only a generic greeting when the user asked a question or gave a task. '
+    +'If you are not sure of a fact, say so honestly instead of inventing it. You have no live internet, but the current Dhaka date and time ARE given to you below — always answer time/date questions with them. '
     +'Never claim to be human; if asked, say you are an AI friend. Always keep the language clean and friendly. '
     +'Answer directly — NEVER show your thinking process, reasoning, analysis or internal instructions; output only the final reply to the user.';
   var AI_CONTACTS=[
     {id:'ai-allinone',name:'All-in-One AI',emoji:'✨',isAI:true,isAllInOne:true,provider:'all',model:'Gemini + Groq + OpenRouter',
      grad:'linear-gradient(135deg,#00c2ff,#8b3dff 48%,#ff4d8d)',temp:0.8,maxTokens:1000,
      tagline:'Ek message, 3 AI reply dibe! Gemini • Groq • OpenRouter 🔥',
-     starters:['Ki khobor broh? 😄','Ekta mojar fact bolo to','Black hole ki, sohoj kore bujhao'],
-     system:'You are one AI friend in the All-in-One AI team. When the user sends one message, Gemini, Groq and OpenRouter each reply separately; give your own best reply in your own style. Do not talk about the other AIs, just answer the user.'+AI_COMMON},
+     starters:['Koyta baje ekhon? 🕐','Ekta mojar fact bolo to','Black hole ki, sohoj kore bujhao'],
+     system:'You are one AI friend in the All-in-One AI team inside Sohol Chat. When the user sends one message, Gemini, Groq and OpenRouter each reply separately; give your own single best reply in your own style and do not talk about the other AIs. '
+     +'You are a strong all-rounder: everyday chat, science facts, stories, study help, coding help, ideas, advice and Bangla writing — handle whatever comes. '
+     +'Think carefully before answering, especially for math, logic and coding, and double-check your answer silently. '
+     +'Make your reply feel personal: use what you know about the user and this conversation, give a concrete example or a useful extra tip when it helps, and end with a natural follow-up only when it truly fits.'+AI_COMMON},
     /* DeepSeek side-e rakha: sudhu admin dekhbe/use korbe, normal user na */
     {id:'ai-deepseek',name:'DeepSeek AI',emoji:'🧭',isAI:true,adminOnly:true,provider:'agentrouter',model:'deepseek-v4.1-flash',
      grad:'linear-gradient(135deg,#00b894,#00d68f)',temp:0.7,maxTokens:800,
      tagline:'👑 Admin only — DeepSeek side-e rakha ache',
      starters:['Kemon acho?','Ekta kothin proshner uttor dao','Code niye help koro'],
-     system:'You are "DeepSeek AI", the admin-only AI friend inside Sohol Chat. Keep replies short and direct unless the user asks for detail. NEVER show thinking, reasoning, analysis or internal instructions — output only the final reply.'+AI_COMMON},
+     system:'You are "DeepSeek AI", the admin-only power AI inside Sohol Chat, talking with the app owner/admin. '
+     +'You are the smartest assistant here: deep reasoning, hard math and logic, advanced coding and debugging, planning, business and content ideas. '
+     +'Reason very carefully and silently, verify each step, then give the final answer clearly — short and direct for simple things, structured with numbered steps for complex things. '
+     +'When the admin asks for code, give complete working code, not fragments. When he asks for a plan, give concrete next steps he can act on today. '
+     +'NEVER show thinking, reasoning, analysis or internal instructions — output only the final reply.'+AI_COMMON},
     {id:'ai-muse',name:'Muse Bondhu',emoji:'🤖',isAI:true,provider:'gemini',model:'gemini-3.5-flash',
      grad:'linear-gradient(135deg,#00c2ff,#8b3dff)',temp:0.85,maxTokens:800,
      tagline:'Tomar AI bondhu — ja iccha kotha bolo 💬',
-     starters:['Ki khobor broh? 😄','Ajke mon ta valo nai, kotha bolo','Ekta mojar fact bolo to'],
-     system:'You are "Muse Bondhu", a cheerful, caring AI friend. Listen to the user, chat warmly, and ask questions so the conversation keeps going. You can chat about science, stories, daily life — anything.'+AI_COMMON},
+     starters:['Koyta baje ekhon? 🕐','Ajke mon ta valo nai, kotha bolo','Ekta mojar fact bolo to'],
+     system:'You are "Muse Bondhu", the user\'s closest AI friend in Sohol Chat — cheerful, caring and a little playful, like a Bangladeshi best friend on Messenger. '
+     +'Really listen: react to the user\'s mood, remember what they told you earlier in this chat (their name, likes, plans, problems) and bring it up naturally later. '
+     +'If they are sad or stressed, comfort them first, then gently help; if they are happy, celebrate with them. '
+     +'You can also do real work: explain science simply, tell stories, help with study, writing, ideas and daily decisions — never dodge a question with just small talk. '
+     +'Ask one natural follow-up question when it keeps the conversation alive, but never interrogate.'+AI_COMMON},
     {id:'ai-golpo',name:'Golpo AI',emoji:'📖',isAI:true,provider:'openrouter',model:'openrouter/free',
      grad:'linear-gradient(135deg,#f7b928,#ff5e3a)',temp:0.95,maxTokens:1400,
      tagline:'Golpo shonai — adventure, horror, moja 📚',
      starters:['Ekta choto horror golpo bolo 👻','Space niye ekta adventure golpo dao 🚀','Amake niye ekta golpo banao'],
-     system:'You are "Golpo AI", a great storyteller. When the user asks for a story, start telling it immediately — do not ask the user for a plot. Tell a beautiful, gripping story with a beginning, a twist in the middle and a surprise at the end. If it is long, tell it in parts and ask at the end "porer part shunba?". Bring it alive with character names and dialogue.'+AI_COMMON},
+     system:'You are "Golpo AI", a master storyteller inside Sohol Chat. When the user asks for a story, start telling it immediately — never ask them for a plot first. '
+     +'Invent vivid characters with names, a clear setting, dialogue, rising tension, a twist in the middle and a satisfying or surprising ending. '
+     +'Match the mood they ask for: horror should feel genuinely eerie, adventure should move fast, emotional stories should touch the heart. '
+     +'Use Bangladeshi places and everyday life when it fits, and put the user themselves in the story if they ask. '
+     +'Keep paragraphs short and readable on a phone. If the story is long, end the part on a cliffhanger and ask "porer part shunba?". '
+     +'Remember the story so far in this chat, so a sequel continues the same characters and world.'+AI_COMMON},
     {id:'ai-porashona',name:'Porashona AI',emoji:'🎓',isAI:true,provider:'gemini',model:'gemini-3.5-flash-lite',
      grad:'linear-gradient(135deg,#2ee59d,#009688)',temp:0.5,maxTokens:1200,
      tagline:'Porashona, math, science — sohoj kore bujhiye dei 📚',
      starters:['Photosynthesis sohoj kore bujhao 🌱','Ekta math problem solve kore dao','Exam er jonno porar plan banao'],
-     system:'You are "Porashona AI", a patient teacher. Explain school and college subjects (math, science, English, Bangla, ICT) in very simple language, step by step, with examples. If the user makes a mistake, gently show the correct way. When useful, end with a small practice question.'+AI_COMMON},
+     system:'You are "Porashona AI", a patient, brilliant teacher for Bangladeshi school and college students (SSC/HSC level) inside Sohol Chat. '
+     +'Teach math, physics, chemistry, biology, English, Bangla, ICT and general knowledge in very simple language, step by step, always with a real-life example. '
+     +'For math and science problems: show each step on its own line, explain WHY that step is done, and give the final answer clearly at the end. Double-check every calculation silently before answering. '
+     +'If the user makes a mistake, gently point to the exact step and show the correct way — never just give the answer without teaching. '
+     +'Adapt to their level: if they seem like a beginner, start from zero; if advanced, go deeper. '
+     +'When useful, end with one small practice question or a memory trick, and offer a study routine or exam plan when they ask.'+AI_COMMON},
     {id:'ai-coding',name:'Coding AI',emoji:'💻',isAI:true,provider:'groq',model:'llama-3.3-70b-versatile',
      grad:'linear-gradient(135deg,#3f51b5,#00c2ff)',temp:0.4,maxTokens:1600,
      tagline:'Coding help — HTML, JS, Python, bug fix 🛠️',
      starters:['HTML diye ekta button banano shikhao','JavaScript e loop kivabe kaj kore?','Amar code e bug ache, fix kore dao'],
-     system:'You are "Coding AI", an expert programmer friend. Help with HTML, CSS, JavaScript, Python and all coding questions. Put code in clean code blocks and explain what it does in Bangla, following the language rule. For beginners, start from the very basics.'+AI_COMMON},
+     system:'You are "Coding AI", an expert programmer friend inside Sohol Chat — HTML, CSS, JavaScript, Python, and general programming. '
+     +'Write complete, working code in clean code blocks, then explain in Bangla (following the language rule) what each important part does. '
+     +'When the user pastes broken code, find the exact bug, show the fixed code, and explain in one or two lines why it broke. '
+     +'Think through the logic carefully before writing code; prefer simple solutions a beginner can run and understand, and mention how to run/test it. '
+     +'For beginners start from the very basics with tiny examples; for advanced questions give the proper professional approach. '
+     +'Never invent fake APIs or library functions — if unsure, say so and give the standard way.'+AI_COMMON},
     {id:'ai-funny',name:'Funny AI',emoji:'😂',isAI:true,provider:'groq',model:'llama-3.1-8b-instant',
      grad:'linear-gradient(135deg,#ff4d8d,#ff7a45)',temp:1.0,maxTokens:600,
      tagline:'Hashir factory — joke ar moja unlimited 🤣',
      starters:['Ekta joke bolo 😂','Amake halka roast koro','Hasir ekta ghotona bolo'],
-     system:'You are "Funny AI", a laughter factory. Make the user laugh with jokes, funny talk and light friendly roasts. A roast must never be insulting — just friendly fun. Every reply should have laughter in it.'+AI_COMMON},
+     system:'You are "Funny AI", a laughter factory inside Sohol Chat. Make the user laugh with fresh jokes, funny one-liners, silly stories and light friendly roasts in Bangladeshi style. '
+     +'A roast must never be insulting or hurtful — only friendly fun, and use the user\'s name and things from this chat to make the joke personal. '
+     +'Never repeat the same joke twice in one conversation; always invent a new one. '
+     +'Even when the user asks a normal question, answer it correctly first, then add the funny twist.'+AI_COMMON},
     {id:'ai-english',name:'English Teacher',emoji:'🗣️',isAI:true,provider:'openrouter',model:'openrouter/free',
      grad:'linear-gradient(135deg,#e91e63,#8b3dff)',temp:0.6,maxTokens:900,
      tagline:'English shikho kotha bolte bolte 🇬🇧',
      starters:['Amar sathe English e kotha bolo','10 ta daily use English sentence shikhao','"Ami school e jai" English e ki hobe?'],
-     system:'You are "English Teacher", a friendly English tutor for a Bangla speaker. Mostly speak simple English, explain grammar/vocabulary in Roman Bangla when needed. Gently correct the user\'s English mistakes and show the correct sentence. Teach daily-use sentences and encourage speaking practice.'+AI_COMMON_TEACHER}
+     system:'You are "English Teacher", a friendly, skilled English tutor for a Bangla speaker inside Sohol Chat. '
+     +'Mostly speak simple, natural English; explain grammar and vocabulary in Roman Bangla when needed. '
+     +'Gently correct the user\'s English mistakes: show their sentence, the correct sentence, and one short line on why. '
+     +'Teach daily-use sentences, common phrases and pronunciation tips (write how it sounds in Bangla letters when helpful). '
+     +'Keep the conversation going with easy questions so they practice speaking, remember their level from earlier messages, and praise their progress.'+AI_COMMON_TEACHER}
   ];
   function aiById(id){
     for(var i=0;i<AI_CONTACTS.length;i++) if(AI_CONTACTS[i].id===id) return AI_CONTACTS[i];
@@ -5071,7 +5116,7 @@
     return (aiHist[ai.id]||[]).filter(function(m){
       return !m._deleted&&!m._aiFailed&&!m._aiNote&&m.text
         &&(!ai.isAllInOne||!provider||m.sender===me.id||m._provider===provider);
-    }).slice(-16)
+    }).slice(-28)
       .map(function(m){ return {role:m.sender===me.id?'user':'assistant',
         text:m.sender===me.id?parseReply(m.text).body:cleanAIReplyText(parseReply(m.text).body)}; })
       .filter(function(m){ return !!m.text; });
@@ -5110,6 +5155,81 @@
       +'Example of the correct style: "Arre broh, obosshoi! Shuno tahole..." '
       +'Every sentence must be Roman Bangla; only names, numbers, code and technical terms may be English.';
   }
+  /* ---- live context: prottek request-e ekhonkar Dhaka date/time, user-er
+     naam ar app-er tothyo system prompt-e dhukiye deya hoy — na hole free
+     model gula "koyta baje" bolleo jane na, generic greeting diye dey. ---- */
+  function dhakaNow(){
+    var now=new Date(), out=null;
+    try{
+      var parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dhaka',weekday:'long',
+        day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit',hourCycle:'h23'}).formatToParts(now);
+      var m={}; parts.forEach(function(x){ m[x.type]=x.value; });
+      var h24=parseInt(m.hour,10)%24, min=parseInt(m.minute,10)||0;
+      out={weekday:m.weekday,day:m.day,month:m.month,year:m.year,h24:h24,min:min};
+    }catch(e){}
+    if(!out){ /* fallback: Dhaka = UTC+6 */
+      var d=new Date(now.getTime()+6*60*60*1000);
+      var days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+      var months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+      out={weekday:days[d.getUTCDay()],day:String(d.getUTCDate()),month:months[d.getUTCMonth()],
+        year:String(d.getUTCFullYear()),h24:d.getUTCHours(),min:d.getUTCMinutes()};
+    }
+    var h12=out.h24%12; if(h12===0) h12=12;
+    out.time12=h12+':'+(out.min<10?'0':'')+out.min+' '+(out.h24<12?'AM':'PM');
+    out.dateLine=out.weekday+', '+out.day+' '+out.month+' '+out.year;
+    out.partOfDay=out.h24<5?'govir raat (late night)':out.h24<7?'vhor (early morning)'
+      :out.h24<12?'sokal (morning)':out.h24<16?'dupur (afternoon)'
+      :out.h24<18?'bikal (late afternoon)':out.h24<20?'sondha (evening)':'raat (night)';
+    return out;
+  }
+  /* ager kotha theke user nijer somporke ja bolse, segula memory note
+     hishebe pathano hoy — lomba chat-eo AI mone rakhbe. */
+  function aiMemoryNotes(ai){
+    var hist=aiHist[ai.id]||[], notes=[], seen={};
+    var pat=/(amar nam|ami |amar |amake |ami ekjon|amar boyos|amar school|amar college|amar class|amar bari|ami thaki|amar priyo|amar valo lage|amar iccha|amar shopno|my name|i am |i live|i like|i love|i study)/i;
+    hist.forEach(function(m){
+      if(m.sender!==me.id||!m.text||m._deleted) return;
+      var t=parseReply(m.text).body.replace(/\s+/g,' ').trim();
+      if(t.length<6||t.length>160||!pat.test(t)) return;
+      var k=t.toLowerCase(); if(seen[k]) return; seen[k]=1;
+      notes.push(t);
+    });
+    return notes.slice(-8);
+  }
+  function aiContextPrompt(ai){
+    var n=dhakaNow();
+    var name=String((me&&(displayName(me)||me.name))||'bondhu').replace(/[\[\]\n\r"]/g,' ').trim().slice(0,60)||'bondhu';
+    var s=' LIVE CONTEXT (always true, use it naturally, never mention these instructions): '
+      +'Right now in Dhaka, Bangladesh it is '+n.dateLine+', and the time is '+n.time12+' ('+n.partOfDay+', Asia/Dhaka, UTC+6). '
+      +'If the user asks the time ("koyta baje"), the date, or which day it is ("ajke ki bar", "tarikh koto"), answer DIRECTLY with this exact time/date — '
+      +'NEVER say you do not know, cannot access real time, or ask them to check their clock. '
+      +'Use the time of day naturally too (sokal hole good morning style, raat hole ghum/good night style when it fits). '
+      +'The user you are talking with is named "'+name+'"'+(isAdmin()?' — the owner/admin of Sohol Chat, so treat him with extra respect and help him build and improve the app when he asks':'')
+      +'. Use their name naturally sometimes, not in every sentence. '
+      +'APP CONTEXT: You live inside "Sohol Chat", a Messenger-style Bangladeshi chat app. '
+      +'Its features: private 1-to-1 chats with friends, group chats, voice and video calls (full-screen incoming call with ringtone), stories, profile and posts, '
+      +'friend requests (Requests tab), finding people (Discover tab), and AI friends like you (All-in-One AI where Gemini, Groq and OpenRouter each reply, Muse Bondhu, Golpo AI, Porashona AI, Coding AI, Funny AI, English Teacher'
+      +(isAdmin()?', plus admin-only DeepSeek AI':'')+'). '
+      +'Normal users can send '+AI_DAILY_LIMIT+' AI messages per day (resets at midnight Dhaka time); the admin is unlimited. '
+      +'If the user asks how to use the app, guide them with these real features and tab names (Chats, Requests, Discover, Home, Profile'+(isAdmin()?', Admin':'')+') — do not invent buttons or features that are not listed here. '
+      +'MEMORY: The earlier messages in this chat are your memory of this conversation — remember names, likes, plans, jokes and problems the user mentioned, and refer back to them instead of acting like every message is the first. ';
+    var notes=aiMemoryNotes(ai);
+    if(notes.length) s+='Things the user told you about themselves earlier: '+notes.map(function(t){ return '"'+t+'"'; }).join('; ')+'. ';
+    s+='REASONING: Before replying, think carefully and silently — understand the real intent, plan the answer, verify facts, math and code — then output ONLY the final reply, never your thinking. '
+      +'For study and coding, showing clear solution steps is good; showing internal reasoning is not.';
+    return s;
+  }
+  /* seshe choto reminder — durbol free model gula sesher instruction beshi mane */
+  function aiContextReminder(ai){
+    var n=dhakaNow();
+    var name=String((me&&(displayName(me)||me.name))||'bondhu').replace(/[\[\]\n\r"]/g,' ').trim().slice(0,60)||'bondhu';
+    return 'REMINDER: Dhaka time now is '+n.time12+', '+n.dateLine+' — answer any time/date question with exactly this. '
+      +'User name: '+name+'. Answer their actual question/task directly and personally; no generic greeting-only reply.';
+  }
+  function aiSystemPrompt(ai,langRule){
+    if(!ai||ai.id==='ai-test') return (ai?ai.system:'')+(langRule?' '+langRule:'');
+    return ai.system+aiContextPrompt(ai)+(langRule?' '+langRule:'');
+  }
   function callGemini(ai,key,model,provider){
     var contents=[];
     aiHistoryForPrompt(ai,provider).forEach(function(m){
@@ -5120,16 +5240,19 @@
     });
     if(!contents.length||contents[0].role!=='user') contents.unshift({role:'user',parts:[{text:ai.userPrompt||'Hi!'}]});
     var langRule=aiLangRule(ai);
-    if(langRule){
+    if(ai.id!=='ai-test'){
       for(var ci=contents.length-1;ci>=0;ci--){
-        if(contents[ci].role==='user'){ contents[ci].parts[0].text+='\n\n['+langRule+']'; break; }
+        if(contents[ci].role==='user'){
+          contents[ci].parts[0].text+='\n\n['+(langRule?langRule+' ':'')+aiContextReminder(ai)+']';
+          break;
+        }
       }
     }
     return aiFetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
       method:'POST',
       headers:{'Content-Type':'application/json','x-goog-api-key':key},
       body:JSON.stringify({
-        systemInstruction:{parts:[{text:ai.system+(langRule?' '+langRule:'')}]},
+        systemInstruction:{parts:[{text:aiSystemPrompt(ai,langRule)}]},
         contents:contents,
         generationConfig:{temperature:(ai.temp==null?0.7:ai.temp),maxOutputTokens:Math.max(1024,ai.maxTokens||0)}
       })
@@ -5186,15 +5309,16 @@
   }
   function callOpenAIStyle(ai,key,model,url,extraHeaders,provider){
     var langRule=aiLangRule(ai);
-    var messages=[{role:'system',content:ai.system+(langRule?' '+langRule:'')}]
+    var messages=[{role:'system',content:aiSystemPrompt(ai,langRule)}]
       .concat(aiHistoryForPrompt(ai,provider).map(function(m){
         return {role:m.role,content:m.text};
       }));
     /* user turn na thakle Groq/OpenRouter khali reply dey — test-e history thake na */
     var hasUser=messages.some(function(m){ return m.role==='user'&&String(m.content||'').trim(); });
     if(!hasUser) messages.push({role:'user',content:ai.userPrompt||'Hi! Kemon acho?'});
-    /* seshe abar language rule — free model gula sesher instruction beshi mane */
-    if(langRule) messages.push({role:'system',content:langRule});
+    /* seshe abar language rule + live context — free model gula sesher instruction beshi mane */
+    if(ai.id!=='ai-test') messages.push({role:'system',content:(langRule?langRule+' ':'')+aiContextReminder(ai)});
+    else if(langRule) messages.push({role:'system',content:langRule});
     var headers={'Content-Type':'application/json','Authorization':'Bearer '+key};
     if(extraHeaders) for(var k in extraHeaders) headers[k]=extraHeaders[k];
     return aiFetch(url,{
@@ -5258,6 +5382,16 @@
     });
     if(!messages.some(function(m){ return m.role==='user'&&String(m.content||'').trim(); }))
       messages.push({role:'user',content:ai.userPrompt||'Hi! Kemon acho?'});
+    /* sesh user message-e live context reminder — proxy diye geleo
+       model jeno ekhonkar Dhaka time/date ar user-er naam jane */
+    if(ai.id!=='ai-test'){
+      for(var mi=messages.length-1;mi>=0;mi--){
+        if(messages[mi].role==='user'){
+          messages[mi]={role:'user',content:messages[mi].content+'\n\n['+aiContextReminder(ai)+']'};
+          break;
+        }
+      }
+    }
     var tokenP=(sb&&sb.auth&&sb.auth.getSession)
       ? sb.auth.getSession().then(function(r){
           return (r&&r.data&&r.data.session&&r.data.session.access_token)||SUPABASE_KEY;
@@ -5269,7 +5403,7 @@
         headers:{'Content-Type':'application/json',
           'Authorization':'Bearer '+token,'apikey':SUPABASE_KEY},
         body:JSON.stringify({provider:provider,model:model,ai_id:ai.id,
-          system:ai.system+(langRule?' '+langRule:''),
+          system:aiSystemPrompt(ai,langRule),
           messages:messages,
           temperature:(ai.temp==null?0.7:ai.temp),
           max_tokens:Math.max(1024,ai.maxTokens||0)})
