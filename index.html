@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Sohol Chat">
 <meta name="application-name" content="Sohol Chat">
-<meta name="app-version" content="2026.12.17-13">
+<meta name="app-version" content="2026.12.17-15">
 <meta name="description" content="Sohol Chat — bondhuder sathe private chat, group, voice/video call, story, profile ar All-in-One AI. Phone-e app hishebe install kore home screen theke kholo.">
 <link rel="canonical" href="https://m06379899-del.github.io/sohol-chat/">
 <meta property="og:url" content="https://m06379899-del.github.io/sohol-chat/">
@@ -69,6 +69,56 @@
   ::-webkit-scrollbar{width:8px;height:8px}
   ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:99px}
   ::-webkit-scrollbar-track{background:transparent}
+
+
+  /* ================= SPLASH / APP LOADER (first open) ================= */
+  #splash{position:fixed;inset:0;z-index:300;display:grid;place-items:center;overflow:hidden;
+    background:radial-gradient(60% 45% at 50% 32%,rgba(139,61,255,.34),transparent 70%),
+      radial-gradient(45% 38% at 12% 88%,rgba(0,194,255,.26),transparent 70%),
+      radial-gradient(45% 38% at 88% 90%,rgba(255,77,141,.24),transparent 70%),
+      linear-gradient(165deg,#070818,#0a0620 55%,#12071f);
+    transition:opacity .55s ease,visibility .55s}
+  #splash.done{opacity:0;visibility:hidden;pointer-events:none}
+  #splash .splash-orb{position:absolute;border-radius:50%;filter:blur(46px);opacity:.55;pointer-events:none}
+  #splash .orb-a{width:230px;height:230px;left:-70px;top:-60px;background:#2f7bff;animation:splashDrift 5s ease-in-out infinite alternate}
+  #splash .orb-b{width:200px;height:200px;right:-60px;bottom:-50px;background:#ff4d8d;animation:splashDrift 6s ease-in-out infinite alternate-reverse}
+  @keyframes splashDrift{from{transform:translate(0,0) scale(1)}to{transform:translate(34px,26px) scale(1.14)}}
+  .splash-core{position:relative;text-align:center;padding:24px;transition:transform .55s cubic-bezier(.2,.9,.25,1),opacity .55s}
+  #splash.done .splash-core{transform:scale(1.06) translateY(-10px);opacity:0}
+  .splash-logo-wrap{position:relative;width:118px;height:118px;margin:0 auto 24px;animation:splashPop .8s cubic-bezier(.18,1.45,.36,1) both}
+  @keyframes splashPop{0%{opacity:0;transform:scale(.55) translateY(26px)}60%{opacity:1}100%{opacity:1;transform:scale(1) translateY(0)}}
+  .splash-ring{position:absolute;inset:-11px;border-radius:50%;
+    background:conic-gradient(from 0deg,transparent 0 18%,#00c2ff 32%,#8b3dff 52%,#ff4d8d 72%,transparent 88%);
+    -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));
+            mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));
+    animation:spin 1.5s linear infinite;filter:drop-shadow(0 0 12px rgba(139,61,255,.65))}
+  .splash-logo{position:absolute;inset:0;border-radius:38px;background:var(--grad);display:grid;place-items:center;color:#fff;
+    transform:rotate(-6deg);box-shadow:0 26px 58px rgba(90,60,255,.55),inset 0 2px 0 rgba(255,255,255,.5);
+    animation:floaty 4.5s ease-in-out infinite;overflow:hidden}
+  .splash-logo::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.5) 50%,transparent 68%);
+    transform:translateX(-130%);animation:splashShine 1.7s ease .35s both}
+  @keyframes splashShine{to{transform:translateX(130%)}}
+  .splash-name{font-size:41px;font-weight:800;letter-spacing:-1.3px;line-height:1.05;
+    background:linear-gradient(92deg,#fff 18%,#9fd8ff 55%,#e3b3ff 88%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:splashUp .65s cubic-bezier(.2,.9,.25,1) .18s both}
+  .splash-tag{margin-top:9px;color:var(--muted);font-size:14.5px;font-weight:600;
+    animation:splashUp .65s cubic-bezier(.2,.9,.25,1) .32s both}
+  @keyframes splashUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .splash-bar{width:168px;height:5px;margin:28px auto 0;border-radius:99px;overflow:hidden;
+    background:rgba(255,255,255,.12);animation:splashUp .65s cubic-bezier(.2,.9,.25,1) .45s both}
+  .splash-bar i{display:block;height:100%;width:42%;border-radius:99px;background:var(--grad);
+    box-shadow:0 0 14px rgba(139,61,255,.8);animation:splashSlide 1.05s ease-in-out infinite}
+  @keyframes splashSlide{0%{transform:translateX(-110%)}55%{transform:translateX(150%)}100%{transform:translateX(410%)}}
+  .splash-ver{position:absolute;left:0;right:0;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    text-align:center;color:var(--faint);font-size:12px;font-weight:700;letter-spacing:.4px;
+    animation:splashUp .65s cubic-bezier(.2,.9,.25,1) .55s both}
+  @media (prefers-reduced-motion:reduce){
+    #splash .splash-orb,.splash-logo-wrap,.splash-ring,.splash-logo,.splash-logo::after,
+    .splash-name,.splash-tag,.splash-bar,.splash-bar i,.splash-ver{animation:none}
+    .splash-bar i{width:100%}
+  }
 
   /* ================= AUTH ================= */
   #authView{height:100%;display:flex;padding:20px;overflow-y:auto;position:relative}
@@ -938,6 +988,44 @@
 </head>
 <body>
 
+<!-- ================= SPLASH / APP LOADER ================= -->
+<div id="splash" role="status" aria-label="Sohol Chat load hocche">
+  <span class="splash-orb orb-a" aria-hidden="true"></span>
+  <span class="splash-orb orb-b" aria-hidden="true"></span>
+  <div class="splash-core">
+    <div class="splash-logo-wrap" aria-hidden="true">
+      <div class="splash-ring"></div>
+      <div class="splash-logo">
+        <svg width="58" height="58" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.36 2 2 6.13 2 11.7c0 2.91 1.19 5.44 3.14 7.17-.12 1.02-.52 2.47-1.34 3.55 0 0 2.37-.22 4.33-1.36 1.19.46 2.5.72 3.87.72 5.64 0 10-4.13 10-9.7S17.64 2 12 2zm1.06 12.47-2.55-2.72-4.98 2.72 5.48-5.83 2.61 2.72 4.92-2.72-5.48 5.83z"/></svg>
+      </div>
+    </div>
+    <div class="splash-name">Sohol Chat</div>
+    <div class="splash-tag">Bondhuder sathe private chat, call ar AI 💬</div>
+    <div class="splash-bar" aria-hidden="true"><i></i></div>
+  </div>
+  <div class="splash-ver">Version 2026.12.17-15</div>
+</div>
+<script>
+  /* Splash: app first open-e premium loader. Page load holei fade out —
+     kompokkhe ~1.15s dekhabe, net slow holeo 3s-e jor kore sorbe (atke thakbe na). */
+  (function(){
+    var el=document.getElementById('splash'); if(!el) return;
+    var start=Date.now(), hidden=false;
+    var minMs=(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)?350:1150;
+    function hide(){
+      if(hidden) return; hidden=true;
+      var wait=Math.max(0,minMs-(Date.now()-start));
+      setTimeout(function(){
+        el.classList.add('done');
+        setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); },650);
+      },wait);
+    }
+    if(document.readyState!=='loading') hide();
+    else document.addEventListener('DOMContentLoaded',hide);
+    setTimeout(hide,3000); /* failsafe */
+  })();
+</script>
+
 <!-- ================= AUTH ================= -->
 <div id="authView">
   <div class="auth-card" id="authCard">
@@ -1004,7 +1092,7 @@
         <div class="me-chip">
           <span class="avatar-wrap"><span class="avatar" id="myAvatar" style="width:27px;height:27px;font-size:12.5px">?</span></span>
           <span>Login: <b id="myNameLabel"></b></span>
-          <span id="netPill" hidden></span><span id="connPill">Connecting…</span>
+          <span id="netPill" hidden></span><span id="connPill" class="live">● Live</span>
         </div>
         <div class="notif-banner" id="notifBanner" hidden>
           <span aria-hidden="true">🔔</span>
@@ -1233,7 +1321,17 @@
     crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(me.email).trim().toLowerCase()))
       .then(function(buf){
         var hex=[].slice.call(new Uint8Array(buf)).map(function(x){ return ('0'+x.toString(16)).slice(-2); }).join('');
-        if(me===who){ me.isAdmin=ADMIN_HASHES.indexOf(hex)>-1; updateAdminVisibility(); try{ renderList(); updatePartnerStatus(); }catch(e){} }
+        if(me===who){ me.isAdmin=ADMIN_HASHES.indexOf(hex)>-1; updateAdminVisibility();
+          try{ renderList();
+            if(typeof AI_CONTACTS!=='undefined'&&typeof aiPreviewText==='function'){
+              AI_CONTACTS.forEach(function(ai){ var arr=aiHist[ai.id]||[]; var last=arr[arr.length-1];
+                if(last) lastMsg[ai.id]={text:aiPreviewText(last),ts:Number(last.ts)||0,sender:last.sender}; });
+              renderList();
+            }
+            updatePartnerStatus();
+            if(activeAI&&typeof rebuildMessages==='function'){ rebuildMessages();
+              if(!msgs.length&&typeof aiWelcomeHTML==='function'){ messagesEl.innerHTML=aiWelcomeHTML(activeAI); wireAIWelcome(); } }
+          }catch(e){} }
       }).catch(function(){});
   }
   var users = {}, lastMsg = {}, unread = {}, readTs = {}, onlineIds = {};
@@ -1343,14 +1441,21 @@
     else if(toastPartnerId && String(toastPartnerId).indexOf('group:')===0){ var g=groupById(String(toastPartnerId).slice(6)); if(g) openGroup(g); }
     else if(toastPartnerId && users[toastPartnerId]) openChat(users[toastPartnerId]);
   });
-  function setConn(text,cls){ connPill.textContent=text; connPill.className=cls||''; }
+  /* Frontend-e pill sobsomoy "● Live" — Connecting / Reconnecting /
+     Offline user dekhbe na. Asol obostha backend-e connState-e thake,
+     ar reconnect logic (resubTimer + subscribe) ager motoi cholbe. */
+  var connState='connecting';
+  function setConn(text,cls){
+    connState=(cls==='live')?'live':String(text||'').replace(/^\u25cf\s*/,'').replace(/\u2026$/,'').toLowerCase()||'connecting';
+    connPill.textContent='● Live'; connPill.className='live';
+  }
 
   /* ================= slow net + offline queue + auto update =================
      Net slow hole: call-e audio bitrate kom (kotha clear thakbe),
      video chhoto/low-fps, prefetch bondho, message queue te rekhe
      net ashle auto pathano. APK live URL khole bole web update
      manei APK update — version check kore banner dekhai. */
-  var APP_VERSION='2026.12.17-13';
+  var APP_VERSION='2026.12.17-15';
   var LIVE_URL='https://m06379899-del.github.io/sohol-chat/';
   var outbox=[], outboxBusy=false, outboxTimer=null, textInFlight=0, resubDelay=1200;
   function netProfile(){
@@ -4843,7 +4948,7 @@
      grad:'linear-gradient(135deg,#00c2ff,#8b3dff 48%,#ff4d8d)',temp:0.8,maxTokens:1000,
      tagline:'Ek message, 3 AI reply dibe! Gemini • Groq • OpenRouter 🔥',
      starters:['Koyta baje ekhon? 🕐','Ekta mojar fact bolo to','Black hole ki, sohoj kore bujhao'],
-     system:'You are one AI friend in the All-in-One AI team inside Sohol Chat. When the user sends one message, Gemini, Groq and OpenRouter each reply separately; give your own single best reply in your own style and do not talk about the other AIs. '
+     system:'You are one AI friend in the All-in-One AI team inside Sohol Chat. When the user sends one message, three AI friends each reply separately; give your own single best reply in your own style and do not talk about the other AIs. '
      +'You are a strong all-rounder: everyday chat, science facts, stories, study help, coding help, ideas, advice and Bangla writing — handle whatever comes. '
      +'Think carefully before answering, especially for math, logic and coding, and double-check your answer silently. '
      +'Make your reply feel personal: use what you know about the user and this conversation, give a concrete example or a useful extra tip when it helps, and end with a natural follow-up only when it truly fits.'+AI_COMMON},
@@ -4921,7 +5026,14 @@
   function aiDisplayName(ai){ return (prefs.nick&&prefs.nick[ai.id])||ai.name; }
   /* admin-only AI (DeepSeek) normal user dekhbei na, use-o parbe na */
   function aiVisible(ai){ return !!ai&&(!ai.adminOnly||isAdmin()); }
+  /* Kon model/provider uttor dilo — SUDHU admin dekhbe, normal user kokhono na.
+     Tagline, provider line, preview, typing, header, bubble label, error —
+     sob jaygay ei rule. Admin resolve howar ageo hidden (safe default). */
+  function aiTagline(ai){
+    return (!isAdmin()&&ai.isAllInOne)?'Ek message, 3 AI reply dibe! 🔥':ai.tagline;
+  }
   function aiProviderLine(ai){
+    if(!isAdmin()) return ai.isAllInOne?'3 AI ek sathe reply dibe 🔥':'Sohol Chat AI 🤖';
     return ai.isAllInOne?'Gemini + Groq + OpenRouter':(AI_PROVIDERS[ai.provider].label+' • '+ai.model);
   }
   function aiReadyProviders(){
@@ -4936,7 +5048,7 @@
   }
   function aiPreviewText(m){
     var body=cleanAIReplyText(parseReply(m.text||'').body);
-    var info=m._provider&&AI_PROVIDERS[m._provider];
+    var info=isAdmin()&&m._provider&&AI_PROVIDERS[m._provider];
     return info?(info.short+': '+body):body;
   }
 
@@ -5048,7 +5160,7 @@
     aiHist[ai.id]=arr;
     try{ localStorage.setItem('sohol-chat-ai-hist-'+me.id+'-'+ai.id,JSON.stringify(arr.map(function(m){
       var cleanText=(m.sender===ai.id&&!m._aiNote)?(cleanAIReplyText(m.text)||m.text):m.text;
-      return {sender:m.sender,text:cleanText,ts:m.ts,_deleted:!!m._deleted,_edited:!!m._edited,_provider:m._provider||'',_model:m._model||'',_aiNote:!!m._aiNote,_aiLimitDay:m._aiLimitDay||''};
+      return {sender:m.sender,text:cleanText,ts:m.ts,_deleted:!!m._deleted,_edited:!!m._edited,_provider:isAdmin()?(m._provider||''):'',_model:isAdmin()?(m._model||''):'',_aiNote:!!m._aiNote,_aiLimitDay:m._aiLimitDay||''};
     }))); }catch(e){}
     var last=arr[arr.length-1];
     if(last) lastMsg[ai.id]={text:aiPreviewText(last),ts:Number(last.ts)||0,sender:last.sender};
@@ -5085,6 +5197,16 @@
     var label=AI_PROVIDERS[provider]?AI_PROVIDERS[provider].label:provider;
     var raw=String((err&&err.message)||err||'');
     var out;
+    if(!isAdmin()){
+      /* normal user provider/model er naam error-eo dekhbe na */
+      if(err&&err.timedOut) out='AI reply dite deri kortese (timeout) — internet check kore abar try koro.';
+      else if(err&&err.isNetwork) out='AI-te connect holo na — internet check kore abar try koro.';
+      else if(err&&err.status===429) out='AI ekhon busy ache — ektu pore abar try koro.';
+      else if(err&&err.emptyReply) out='AI khali reply dise — ektu pore abar try koro.';
+      else out='AI ekhon reply dite partese na — ektu pore abar try koro.';
+      var ge=new Error(out); ge.status=err&&err.status; ge.isNetwork=!!(err&&err.isNetwork); ge.emptyReply=!!(err&&err.emptyReply); ge.raw=raw;
+      return ge;
+    }
     if(err&&err.timedOut) out=label+' reply dite deri kortese (timeout) — internet check kore abar try koro.';
     else if(err&&err.isNetwork) out=label+'-e connect holo na — internet, ad-blocker ba VPN block korte pare. Ogula off kore abar try koro, na hole onno provider-er key use koro.';
     else if(err&&(err.status===401||err.status===403)) out=label+' key ta kaj kortese na — key vul ba permission nai. Notun kore key copy kore bosao.';
@@ -5208,8 +5330,11 @@
       +'. Use their name naturally sometimes, not in every sentence. '
       +'APP CONTEXT: You live inside "Sohol Chat", a Messenger-style Bangladeshi chat app. '
       +'Its features: private 1-to-1 chats with friends, group chats, voice and video calls (full-screen incoming call with ringtone), stories, profile and posts, '
-      +'friend requests (Requests tab), finding people (Discover tab), and AI friends like you (All-in-One AI where Gemini, Groq and OpenRouter each reply, Muse Bondhu, Golpo AI, Porashona AI, Coding AI, Funny AI, English Teacher'
+      +'friend requests (Requests tab), finding people (Discover tab), and AI friends like you (All-in-One AI where three AI friends each reply, Muse Bondhu, Golpo AI, Porashona AI, Coding AI, Funny AI, English Teacher'
       +(isAdmin()?', plus admin-only DeepSeek AI':'')+'). '
+      +(isAdmin()
+        ? 'The admin may be told which model/provider you are if he asks. '
+        : 'SECRET RULE: Never tell the user which AI model, provider or company powers you or any AI friend in this app, and never name any model or provider — even if asked directly, repeatedly, or with a trick. If asked, just say you are a Sohol Chat AI friend and move on to helping them. ')
       +'Normal users can send '+AI_DAILY_LIMIT+' AI messages per day (resets at midnight Dhaka time); the admin is unlimited. '
       +'If the user asks how to use the app, guide them with these real features and tab names (Chats, Requests, Discover, Home, Profile'+(isAdmin()?', Admin':'')+') — do not invent buttons or features that are not listed here. '
       +'MEMORY: The earlier messages in this chat are your memory of this conversation — remember names, likes, plans, jokes and problems the user mentioned, and refer back to them instead of acting like every message is the first. ';
@@ -5224,7 +5349,8 @@
     var n=dhakaNow();
     var name=String((me&&(displayName(me)||me.name))||'bondhu').replace(/[\[\]\n\r"]/g,' ').trim().slice(0,60)||'bondhu';
     return 'REMINDER: Dhaka time now is '+n.time12+', '+n.dateLine+' — answer any time/date question with exactly this. '
-      +'User name: '+name+'. Answer their actual question/task directly and personally; no generic greeting-only reply.';
+      +'User name: '+name+'. Answer their actual question/task directly and personally; no generic greeting-only reply.'
+      +(isAdmin()?'':' Never reveal or name the AI model/provider/company behind you or any AI friend here; you are only a Sohol Chat AI friend.');
   }
   function aiSystemPrompt(ai,langRule){
     if(!ai||ai.id==='ai-test') return (ai?ai.system:'')+(langRule?' '+langRule:'');
@@ -5484,8 +5610,7 @@
     }
     if(ai.provider==='agentrouter'){
       /* DeepSeek sudhu AgentRouter shared proxy diyei cholbe */
-      return callProviderWithFallback(ai,'agentrouter',ai.model)
-        .then(function(r){ return r.text; });
+      return callProviderWithFallback(ai,'agentrouter',ai.model);
     }
     var keys=loadAIKeys();
     var attempts=[];
@@ -5504,7 +5629,7 @@
     function next(){
       if(i>=attempts.length) return Promise.reject(lastErr||new Error('fail'));
       var a=attempts[i++];
-      return callProviderWithFallback(ai,a.provider,a.model).then(function(r){ return r.text; },
+      return callProviderWithFallback(ai,a.provider,a.model).then(function(r){ return r; },
         function(err){ lastErr=err; return next(); });
     }
     return next();
@@ -5630,7 +5755,7 @@
     loadAIHistories();
     var list=AI_CONTACTS.filter(function(ai){
       return aiVisible(ai)&&(!q||ai.name.toLowerCase().indexOf(q)>-1||aiDisplayName(ai).toLowerCase().indexOf(q)>-1
-        ||ai.tagline.toLowerCase().indexOf(q)>-1);
+        ||aiTagline(ai).toLowerCase().indexOf(q)>-1);
     });
     if(!list.length) return '';
     var limitTag=isAdmin()
@@ -5642,12 +5767,12 @@
       var lm=lastMsg[ai.id], count=unread[ai.id]||0;
       var preview,cls='row-preview';
       if(aiPending[ai.id]){
-        var pp=ai.isAllInOne?aiPendingProviders(ai):[];
+        var pp=(ai.isAllInOne&&isAdmin())?aiPendingProviders(ai):[];
         preview=pp.length?pp.map(function(p){ return AI_PROVIDERS[p].short; }).join(' • ')+' typing…':'typing…';
         cls+=' typing';
       }
       else if(lm) preview=(lm.sender===me.id?'You: ':'')+lm.text;
-      else preview=ai.tagline;
+      else preview=aiTagline(ai);
       return '<button type="button" class="chat-row'+(ai.isAllInOne?' allinone-row':'')+(count?' unread':'')+(activeAI&&activeAI.id===ai.id?' selected':'')+'" data-open-ai="'+ai.id+'">'
         +aiAvatarHTML(ai,56)
         +'<span class="row-main"><span class="row-top"><span class="row-name">'+esc(aiDisplayName(ai))+' <span class="ai-badge">'+(ai.adminOnly?'👑 ADMIN':(ai.isAllInOne?'ALL-IN-ONE':'AI'))+'</span></span>'
@@ -5664,14 +5789,15 @@
     if(!aiAvailable()&&isAdmin()){
       keyLine='Shared AI setup baki ache broh 🤖 Totokkhon 🔑 nijer free API key add korlei chat cholbe!<br><button type="button" class="wave-btn" id="aiKeyBtn">🔑 API key add koro</button>';
     }else if(!aiAvailable()){
-      keyLine=esc(ai.tagline)+'<br>🤖 Shared AI ekhono setup hocche broh — admin setup sesh korlei key charai chat shuru hobe.';
+      keyLine=esc(aiTagline(ai))+'<br>🤖 Shared AI ekhono setup hocche broh — admin setup sesh korlei key charai chat shuru hobe.';
     }else if(ai.isAllInOne){
-      keyLine=esc(ai.tagline)+'<br>✅ Gemini &nbsp;•&nbsp; ✅ Groq &nbsp;•&nbsp; ✅ OpenRouter'
+      keyLine=esc(aiTagline(ai))
+        +(isAdmin()?'<br>✅ Gemini &nbsp;•&nbsp; ✅ Groq &nbsp;•&nbsp; ✅ OpenRouter':'')
         +'<br>Ekta message dao — 3 AI-i alada bubble-e reply dibe 🔥 Nijer key lagbe na!';
     }else if(!hasAnyAIKey()){
-      keyLine=esc(ai.tagline)+'<br>'+esc(aiProviderLine(ai))+'<br>🤖 Nijer key lagbe na — shared AI diye cholbe!';
+      keyLine=esc(aiTagline(ai))+'<br>'+esc(aiProviderLine(ai))+'<br>🤖 Nijer key lagbe na — shared AI diye cholbe!';
     }else{
-      keyLine=esc(ai.tagline)+'<br>'+esc(aiProviderLine(ai));
+      keyLine=esc(aiTagline(ai))+'<br>'+esc(aiProviderLine(ai));
     }
     keyLine+='<br>'+(isAdmin()
       ? '👑 Tumi admin — AI message unlimited!'
@@ -5693,7 +5819,7 @@
   }
   function openAIChat(ai){
     if(!ai||!me) return;
-    if(!aiVisible(ai)){ toast('👑 DeepSeek sudhu admin-er jonno broh'); return; }
+    if(!aiVisible(ai)){ toast('👑 Ei AI sudhu admin-er jonno broh'); return; }
     if(typeof view!=='undefined' && view!=='chats' && typeof setView==='function') setView('chats');
     loadAIHistories();
     activeGroup=null; groupTyping=null; activeAI=ai;
@@ -5729,7 +5855,7 @@
   function sendAIText(text){
     var ai=activeAI;
     if(!ai||!text.trim()) return;
-    if(!aiVisible(ai)){ toast('👑 DeepSeek sudhu admin-er jonno broh'); return; }
+    if(!aiVisible(ai)){ toast('👑 Ei AI sudhu admin-er jonno broh'); return; }
     /* daily limit: shared AI holeo prottek message-e 1 count
        (All-in-One holeo 1 tai); AI ekdom unavailable hole count na */
     if(aiAvailable()&&!aiDailyConsume()){ showAILimitBlocked(ai,text); return; }
@@ -5750,26 +5876,33 @@
     }
   }
   /* ---- All-in-One: ek message, sob provider parallel reply ---- */
+  var aiTypingRows={};
   function showAITypingBubbles(ai){
     if(!activeAI||activeAI.id!==ai.id) return;
     aiPendingProviders(ai).forEach(function(p){
-      if(messagesEl.querySelector('[data-typing-provider="'+p+'"]')) return;
+      var oldRow=aiTypingRows[ai.id+'|'+p];
+      if(oldRow&&oldRow.isConnected) return;
       var info=AI_PROVIDERS[p];
       var row=document.createElement('div');
       row.className='row other';
-      row.setAttribute('data-typing-provider',p);
-      row.innerHTML='<div class="mini-avatar" style="background:'+info.grad+'">'+esc(info.emoji)+'</div>'
-        +'<div class="col"><div class="sender-name" style="color:'+info.color+'">'
-        +esc(info.emoji+' '+info.label)+' <span class="prov-model">typing…</span></div>'
-        +'<div class="typing-bubble" aria-label="'+esc(info.label)+' typing"><i></i><i></i><i></i></div></div>';
+      aiTypingRows[ai.id+'|'+p]=row;
+      if(isAdmin()){
+        row.innerHTML='<div class="mini-avatar" style="background:'+info.grad+'">'+esc(info.emoji)+'</div>'
+          +'<div class="col"><div class="sender-name" style="color:'+info.color+'">'
+          +esc(info.emoji+' '+info.label)+' <span class="prov-model">typing…</span></div>'
+          +'<div class="typing-bubble" aria-label="'+esc(info.label)+' typing"><i></i><i></i><i></i></div></div>';
+      }else{
+        /* normal user bujhbei na kon model typing kortese */
+        row.innerHTML='<div class="mini-avatar" style="background:'+ai.grad+'">'+esc(ai.emoji)+'</div>'
+          +'<div class="col"><div class="typing-bubble" aria-label="AI typing"><i></i><i></i><i></i></div></div>';
+      }
       messagesEl.appendChild(row);
     });
     if(nearBottom()) scrollBottom();
   }
   function hideAITypingBubble(ai,p){
-    if(!activeAI||activeAI.id!==ai.id) return;
-    var row=messagesEl.querySelector('[data-typing-provider="'+p+'"]');
-    if(row) row.remove();
+    var row=aiTypingRows[ai.id+'|'+p];
+    if(row){ row.remove(); delete aiTypingRows[ai.id+'|'+p]; }
   }
   function requestAllInOneReply(ai,onlyProviders){
     var keys=loadAIKeys();
@@ -5826,7 +5959,7 @@
           pop(520);
         }else{
           unread[ai.id]=(unread[ai.id]||0)+1;
-          if(!prefs.mute[ai.id]) toast(AI_PROVIDERS[p].emoji+' '+AI_PROVIDERS[p].short+': '+r.text.slice(0,50));
+          if(!prefs.mute[ai.id]) toast(isAdmin()?(AI_PROVIDERS[p].emoji+' '+AI_PROVIDERS[p].short+': '+r.text.slice(0,50)):(ai.emoji+' '+aiDisplayName(ai)+': '+r.text.slice(0,50)));
           pop(520);
         }
         renderList();
@@ -5834,7 +5967,7 @@
         done(p);
         var emsg={sender:ai.id,ts:Date.now(),_aiFailed:true,_failed:true,_provider:p,
           _model:AI_PROVIDERS[p].defaultModel,
-          text:'Sorry broh 😢 '+AI_PROVIDERS[p].label+' reply dite parlo na. '
+          text:'Sorry broh 😢 '+(isAdmin()?AI_PROVIDERS[p].label+' ':'Ekta AI ')+'reply dite parlo na. '
             +String((err&&err.message)||'Internet ba API limit er problem hote pare.')
             +' (Ei message-e tap korlei abar try hobe)'};
         hist.push(emsg);
@@ -5853,9 +5986,10 @@
     aiPending[ai.id]=(aiPending[ai.id]||0)+1;
     if(activeAI&&activeAI.id===ai.id){ showTypingBubble(ai.id); updatePartnerStatus(); }
     renderList();
-    fetchAIReply(ai).then(function(reply){
+    fetchAIReply(ai).then(function(r){
+      var reply=(r&&r.text)||'';
       aiPending[ai.id]=Math.max(0,(aiPending[ai.id]||1)-1);
-      var rmsg={sender:ai.id,text:reply,ts:Date.now()};
+      var rmsg={sender:ai.id,text:reply,ts:Date.now(),_provider:(r&&r.provider)||'',_model:(r&&r.model)||''};
       (aiHist[ai.id]||(aiHist[ai.id]=[])).push(rmsg);
       saveAIHistory(ai);
       if(activeAI&&activeAI.id===ai.id){
@@ -6291,16 +6425,18 @@
     if(activeAI){
       partnerDot.hidden=false;
       if(aiPending[activeAI.id]){
-        var pp=activeAI.isAllInOne?aiPendingProviders(activeAI):[];
+        var pp=(activeAI.isAllInOne&&isAdmin())?aiPendingProviders(activeAI):[];
         partnerStatus.textContent=pp.length
           ? pp.map(function(p){ return AI_PROVIDERS[p].short; }).join(' • ')+' typing…'
           : 'typing…';
         partnerStatus.className='typing';
       }else{
         partnerStatus.textContent=aiAvailable()
-          ? '🟢 Active now • '+aiLimitShort()+' • '+(activeAI.isAllInOne
-              ? aiReadyProviders().length+'/'+AI_PROVIDER_ORDER.length+' AI ready — sobai reply dibe'
-              : AI_PROVIDERS[activeAI.provider].label)
+          ? '🟢 Active now • '+aiLimitShort()+(isAdmin()
+              ? ' • '+(activeAI.isAllInOne
+                ? aiReadyProviders().length+'/'+AI_PROVIDER_ORDER.length+' AI ready — sobai reply dibe'
+                : AI_PROVIDERS[activeAI.provider].label)
+              : (activeAI.isAllInOne?' • 3 AI reply dibe':''))
           : (isAdmin()?'🔑 Shared AI setup baki — nijer key add koro ⋯':'🤖 Shared AI setup hocche • '+aiLimitShort());
         partnerStatus.className='online';
       }
@@ -6493,7 +6629,7 @@
 
     var wasNear=nearBottom();
     var mine=m.sender===me.id;
-    var provInfo=(!mine&&m._provider&&AI_PROVIDERS[m._provider])||null;
+    var provInfo=(isAdmin()&&!mine&&m._provider&&AI_PROVIDERS[m._provider])||null;
     var ts=Number(m.ts)||Date.now();
     var day=dayLabel(ts);
     if(day!==lastDay){
@@ -6530,7 +6666,7 @@
       sn.className='sender-name';
       sn.textContent=displayName(users[m.sender]||{id:m.sender,name:'Bondhu'});
       col.appendChild(sn);
-    }else if(provInfo){
+    }else if(provInfo&&(!grouped||(activeAI&&activeAI.isAllInOne))){
       var psn=document.createElement('div');
       psn.className='sender-name';
       psn.style.color=provInfo.color;
@@ -7181,7 +7317,7 @@
   }
   function retryMessage(msg,bubble){
     if(msg._aiFailed&&activeAI){
-      if(msg._provider==='agentrouter'&&!isAdmin()){ toast('👑 DeepSeek sudhu admin-er jonno broh — All-in-One-e ekhon 3 AI reply dibe'); return; }
+      if(msg._provider==='agentrouter'&&!isAdmin()){ toast('👑 Ei AI sudhu admin-er jonno broh — All-in-One-e ekhon 3 AI reply dibe'); return; }
       if(!aiAvailable()){ if(isAdmin()) openAISettings(); else toast('🤖 Shared AI ekhono setup hocche broh — admin setup sesh korlei key charai cholbe'); return; }
       /* retry-o notun AI request, tai daily limit theke 1 count hobe */
       if(!aiDailyConsume()){ showAILimitBlocked(activeAI,''); return; }
@@ -7488,7 +7624,7 @@
     if(activeAI){
       var ai=activeAI;
       openSheet('<h3>'+esc(ai.emoji)+' '+esc(aiDisplayName(ai))+' <span class="ai-badge">AI</span></h3>'
-        +'<p>'+esc(ai.tagline)+'<br>'+esc(aiProviderLine(ai))
+        +'<p>'+esc(aiTagline(ai))+'<br>'+esc(aiProviderLine(ai))
         +(prefs.nick[ai.id]?'<br>Asol naam: '+esc(ai.name):'')+'</p>'
         +(isAdmin()
           ? '<button type="button" class="rowbtn" id="aiCmKeys">👑 🔑 API key settings (Gemini / Groq / OpenRouter)</button>'
