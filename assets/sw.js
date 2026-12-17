@@ -52,9 +52,11 @@ self.addEventListener('push', function (e) {
     body: body,
     tag: d.tag || (isCall ? 'sohol-call' : 'sohol-chat'),
     renotify: true,
+    silent: false, /* phone-er notification ringtone bajbei */
+    timestamp: Date.now(),
     icon: ICON,
     badge: ICON,
-    vibrate: isCall ? [550, 200, 550, 200, 750, 200, 750] : [160, 80, 160],
+    vibrate: isCall ? [600, 250, 600, 250, 800, 250, 800] : [160, 80, 160],
     requireInteraction: !!isCall,
     data: {
       type: isCall ? 'call' : (d.type || 'message'),
