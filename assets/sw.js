@@ -71,6 +71,12 @@ self.addEventListener('push', function (e) {
       { action: 'accept', title: '✅ Accept' },
       { action: 'decline', title: '❌ Decline' }
     ];
+  } else if (opts.data.partnerId || opts.data.groupId) {
+    /* WhatsApp-er moto message notification-e Reply / Mark as read */
+    opts.actions = [
+      { action: 'reply', title: '💬 Reply' },
+      { action: 'mark-read', title: '✓✓ Mark as read' }
+    ];
   }
   e.waitUntil(self.registration.showNotification(title, opts));
 });
@@ -96,6 +102,11 @@ self.addEventListener('notificationclick', function (e) {
   e.notification.close();
   var d = e.notification.data || {};
   var action = e.action || 'open';
+  if (action === 'mark-read') {
+    /* app na khulei seen kore dao — o pashe nil tick (✓✓) jabe */
+    bcPost({ type: 'mark-read', data: d });
+    return;
+  }
   if (d.type === 'call' && (action === 'accept' || action === 'decline')) {
     bcPost({ type: 'call-action', action: action, callId: d.callId || '', partnerId: d.partnerId || '' });
   }
