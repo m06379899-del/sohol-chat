@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Sohol Chat">
 <meta name="application-name" content="Sohol Chat">
-<meta name="app-version" content="2026.12.17-11">
+<meta name="app-version" content="2026.12.17-12">
 <meta name="description" content="Sohol Chat — bondhuder sathe private chat, group, voice/video call, story, profile ar All-in-One AI. Phone-e app hishebe install kore home screen theke kholo.">
 <link rel="canonical" href="https://m06379899-del.github.io/sohol-chat/">
 <meta property="og:url" content="https://m06379899-del.github.io/sohol-chat/">
@@ -1257,6 +1257,8 @@
   var realtimeLive = false, resubTimer = null, lastSeenOk = true;
   var seenByMap = {};            /* uid -> partner amar message koto ts porjonto seen korse */
   var friendToastSeen = {};      /* postgres + broadcast double toast atkay */
+  var seenReqIds = {}, reqAlertReady = false;  /* poll-e notun request dhora porle alert, prothom load-e na */
+  var profileFetchAt = {}, lastTabRefreshAt = 0;
   var pollTick = 0, pollBusy = false, cancelledTemps = {}, lastGroupsSig = '';
   function friendToast(key,msg,arg){
     var now=Date.now();
@@ -4076,6 +4078,7 @@
     loadPrefs(); loadReadTs(); updateAdminVisibility(); resolveAdmin();
     requests=[]; friends={}; friendsLoaded=false; searchInput.value=''; globalHits=[];
     seenByMap={}; friendToastSeen={}; pollTick=0; pollBusy=false; cancelledTemps={}; lastGroupsSig='';
+    seenReqIds={}; reqAlertReady=false; profileFetchAt={}; loadRequests._sig=null; loadProfiles._sig=null;
     snapshotReady=false;
     setTab('chats');
     setConn('Connecting…','');
@@ -4143,11 +4146,37 @@
         });
         var next=server.concat(temps);
         var sig=next.map(function(r){ return r.id+':'+r.status; }).sort().join('|');
-        if(sig===loadRequests._sig && friendsLoaded) return;
+        if(sig===loadRequests._sig && friendsLoaded){
+          if(!reqAlertReady){ next.forEach(function(r){ seenReqIds[r.id]=true; }); reqAlertReady=true; }
+          return;
+        }
         loadRequests._sig=sig;
+        /* realtime/broadcast miss holeo poll-e dhora pora notun request/accept-e alert dao */
+        var prevStatus={}; requests.forEach(function(r){ prevStatus[r.id]=r.status; });
+        var fresh=[];
+        next.forEach(function(r){
+          if(r.status==='pending'&&r.to_id===me.id&&!seenReqIds[r.id]) fresh.push(r);
+          seenReqIds[r.id]=true;
+        });
+        var freshAcc=next.filter(function(r){
+          return r.status==='accepted'&&r.from_id===me.id&&prevStatus[r.id]==='pending';
+        });
         requests=next;
         rebuildFriends();
         renderList();
+        /* request-er onno pasher profile load na thakle ekhoni ene nao — na hole list-e lukiye thake, reload chara ashe na */
+        next.forEach(function(r){
+          var oid=r.from_id===me.id?r.to_id:r.from_id;
+          if(oid&&oid!==me.id&&!users[oid]) fetchMissingProfile(oid);
+        });
+        if(reqAlertReady){
+          fresh.forEach(function(r){ friendReqAlert(r.from_id,r.id); });
+          freshAcc.forEach(function(r){
+            var who=users[r.to_id]?users[r.to_id].name:'Bondhu';
+            if(friendToast('acc:'+r.to_id,'🎉 '+who+' request accept korse! Ekhon chat korte parba.')) pop(920);
+          });
+        }
+        reqAlertReady=true;
       });
   }
   function loadProfiles(){
@@ -4193,6 +4222,7 @@
       }
       if(partner&&users[partner.id]){ partner.avatar_url=users[partner.id].avatar_url; setAvatarEl(partnerAvatar,partner); }
       if(typeof view!=='undefined' && view!=='chats' && typeof renderSocial==='function') renderSocial();
+      renderList(); /* notun profile ashle Discover/Requests/Chats ekhoni update — reload lagbe na */
     });
   }
   var lastTouchAt=0;
@@ -4281,8 +4311,55 @@
   }
 
   /* ================= realtime ================= */
+  /* profile cache-e na thakle sudhu oi ekjoner profile ekhoni ene nao.
+     Age notun manush request pathale tar profile load na thakay Requests
+     list theke request lukiye thakto — reload na dile asto na. */
+  function fetchMissingProfile(id){
+    if(!sb||!me||!id||id===me.id) return Promise.resolve(null);
+    if(users[id]) return Promise.resolve(users[id]);
+    var now=Date.now();
+    if(profileFetchAt[id]&&now-profileFetchAt[id]<15000) return Promise.resolve(null);
+    profileFetchAt[id]=now;
+    var put=function(u){
+      users[u.id]={id:u.id,name:u.name,last_seen:Number(u.last_seen)||0,avatar_url:u.avatar_url||'',
+        cover_url:u.cover_url||'',bio:u.bio||'',about:parseAbout(u.about),banned:!!u.banned};
+      loadProfiles._sig=null; /* porer full load jeno fresh sig ney */
+      renderList();
+      return users[u.id];
+    };
+    return sb.from('profiles').select('id,name,last_seen,avatar_url,cover_url,bio,about,banned').eq('id',id).maybeSingle()
+      .then(function(res){
+        if(res.error||!res.data) throw res.error||new Error('no profile');
+        return put(res.data);
+      })
+      .catch(function(){
+        return sb.from('profiles').select('id,name').eq('id',id).maybeSingle().then(function(res){
+          if(res.error||!res.data) return null;
+          return put(res.data);
+        },function(){ return null; });
+      });
+  }
+  function stubUser(id){ return {id:id,name:'Notun bondhu',last_seen:0,avatar_url:'',cover_url:'',bio:'',about:{},banned:false}; }
+  /* friend request alert: naam jana na thakle profile ene tarpor bolo (max 1.5s opekkha) */
+  function friendReqAlert(fromId,reqId){
+    var fire=function(){
+      var who=(fromId&&users[fromId])?users[fromId].name:'Keu ekjon';
+      if(friendToast('req:'+fromId,'📩 '+who+' friend request pathaise! Tap kore Requests dekho.','__requests__')) pop(760);
+      notifyIncomingMessage('📩 Friend request',who+' friend request pathaise!','sohol-request',{requests:true},'req:'+reqId);
+    };
+    if(fromId&&!users[fromId]){
+      var done=false, once=function(){ if(!done){ done=true; fire(); } };
+      fetchMissingProfile(fromId).then(once,once);
+      setTimeout(once,1500);
+    }else fire();
+  }
   function upsertRequest(row){
     if(!row || row.id==null) return;
+    seenReqIds[row.id]=true;
+    if(me){
+      var oid=row.from_id===me.id?row.to_id:row.from_id;
+      if(oid&&oid!==me.id&&!users[oid]) fetchMissingProfile(oid);
+    }
     for(var i=0;i<requests.length;i++){
       if(String(requests[i].id)===String(row.id)){ requests[i]=row; rebuildFriends(); renderList(); return; }
     }
@@ -4365,12 +4442,7 @@
         function(p){
           /* INSTANT: badge + list update right now, reload lagbe na */
           upsertRequest(p.new);
-          var fromId=p.new&&p.new.from_id;
-          var who=(fromId&&users[fromId])?users[fromId].name:'Keu ekjon';
-          if(!users[fromId]) refreshSocial();
-          if(friendToast('req:'+fromId,'📩 '+who+' friend request pathaise! Tap kore Requests dekho.','__requests__')) pop(760);
-          notifyIncomingMessage('📩 Friend request',who+' friend request pathaise!',
-            'sohol-request',{requests:true},'req:'+(p.new&&p.new.id));
+          friendReqAlert(p.new&&p.new.from_id,p.new&&p.new.id);
         })
       .on('postgres_changes',
         {event:'INSERT',schema:'public',table:'friend_requests',filter:'from_id=eq.'+me.id},
@@ -4446,11 +4518,11 @@
         /* postgres_changes miss holeo friend update sathe sathe */
         var d=p.payload||{};
         if(d.to!==me.id || !d.from) return;
+        if(!users[d.from]) fetchMissingProfile(d.from);
         loadRequests().catch(function(){});
         var who=users[d.from]?users[d.from].name:'Keu ekjon';
         if(d.action==='send'){
-          if(friendToast('req:'+d.from,'📩 '+who+' friend request pathaise! Tap kore Requests dekho.','__requests__')) pop(760);
-          notifyIncomingMessage('📩 Friend request',who+' friend request pathaise!','sohol-request',{requests:true},'req-b:'+d.from+':'+d.ts);
+          friendReqAlert(d.from,d.reqId||('b:'+d.from+':'+d.ts));
         }else if(d.action==='accept'){
           if(friendToast('acc:'+d.from,'🎉 '+who+' request accept korse! Ekhon chat korte parba.')) pop(920);
         }else if(d.action==='unfriend'){
@@ -4599,6 +4671,7 @@
     }
     if(realtimeLive){
       if(pollTick%(slow?15:5)===0) loadRequests().catch(function(){});
+      if(pollTick%(slow?30:15)===3) loadProfiles().catch(function(){}); /* notun manush/profile-o reload chara ashbe */
       /* zombie socket holeo 30s-e ekbar halka message reconcile */
       if(pollTick%15===7 && !pollBusy){
         pollBusy=true;
@@ -5693,6 +5766,15 @@
     $('listTitle').textContent = tab==='chats'?'Chats':(tab==='requests'?'Requests':'Discover');
     searchInput.placeholder = tab==='discover'?'Manush khujo…':(tab==='requests'?'Request khujo…':'Bondhu khujo…');
     renderList();
+    /* Requests/Discover khullei fresh data — purono list dekhiye reload-er opekkha na */
+    if((next==='requests'||next==='discover')&&me&&sb){
+      var now=Date.now();
+      if(now-lastTabRefreshAt>4000){
+        lastTabRefreshAt=now;
+        loadRequests().catch(function(){});
+        loadProfiles().catch(function(){});
+      }
+    }
   }
   [].slice.call(document.querySelectorAll('.tab-btn')).forEach(function(b){
     b.addEventListener('click',function(){ setTab(b.getAttribute('data-tab')); pop(600); });
@@ -5827,8 +5909,15 @@
 
   function renderRequests(others,q){
     var byId={}; others.forEach(function(u){ byId[u.id]=u; });
-    var incoming=requests.filter(function(r){ return r.status==='pending'&&r.to_id===me.id&&byId[r.from_id]&&matches(byId[r.from_id],q); });
-    var outgoing=requests.filter(function(r){ return r.status==='pending'&&r.from_id===me.id&&byId[r.to_id]&&matches(byId[r.to_id],q); });
+    /* profile ekhono load na holeo request lukabe na — stub diye dekhabe, asol profile pichone ene nibe */
+    var incoming=requests.filter(function(r){ return r.status==='pending'&&r.to_id===me.id; })
+      .map(function(r){ return {r:r,u:byId[r.from_id]||stubUser(r.from_id)}; })
+      .filter(function(x){ return matches(x.u,q); });
+    var outgoing=requests.filter(function(r){ return r.status==='pending'&&r.from_id===me.id; })
+      .map(function(r){ return {r:r,u:byId[r.to_id]||stubUser(r.to_id)}; })
+      .filter(function(x){ return matches(x.u,q); });
+    incoming.forEach(function(x){ if(!byId[x.r.from_id]) fetchMissingProfile(x.r.from_id); });
+    outgoing.forEach(function(x){ if(!byId[x.r.to_id]) fetchMissingProfile(x.r.to_id); });
     if(!incoming.length && !outgoing.length){
       chatList.innerHTML='<div class="list-empty"><span class="big">📩</span><b>Kono request nai broh</b><br>'
         +'Keu request pathale ekhane ashbe. Tumi chaile Discover theke pathate paro.<br><br>'
@@ -5838,18 +5927,18 @@
     var html='';
     if(incoming.length){
       html+='<div class="section-title">📩 Tomar kache ashse ('+incoming.length+')</div>';
-      html+=incoming.map(function(r){
-        return personRow(byId[r.from_id],'Bondhu hote chay 🤝 • '+lastSeenLabel(byId[r.from_id]),
-          '<button type="button" class="act-btn primary" data-action="accept" data-req="'+esc(r.id)+'">Accept ✓</button>'
-          +'<button type="button" class="act-btn danger" data-action="decline" data-req="'+esc(r.id)+'">Decline</button>');
+      html+=incoming.map(function(x){
+        return personRow(x.u,'Bondhu hote chay 🤝 • '+lastSeenLabel(x.u),
+          '<button type="button" class="act-btn primary" data-action="accept" data-req="'+esc(x.r.id)+'">Accept ✓</button>'
+          +'<button type="button" class="act-btn danger" data-action="decline" data-req="'+esc(x.r.id)+'">Decline</button>');
       }).join('');
     }
     if(outgoing.length){
       html+='<div class="section-title">📤 Tumi pathaiso ('+outgoing.length+')</div>';
-      html+=outgoing.map(function(r){
-        return personRow(byId[r.to_id],'Accept er opekkhay… • '+lastSeenLabel(byId[r.to_id]),
+      html+=outgoing.map(function(x){
+        return personRow(x.u,'Accept er opekkhay… • '+lastSeenLabel(x.u),
           '<span class="pending-tag">Pending ⏳</span>'
-          +'<button type="button" class="act-btn danger" data-action="cancel" data-req="'+esc(r.id)+'">Cancel</button>');
+          +'<button type="button" class="act-btn danger" data-action="cancel" data-req="'+esc(x.r.id)+'">Cancel</button>');
       }).join('');
     }
     chatList.innerHTML=html;
@@ -5977,7 +6066,7 @@
         if(typeof renderSocial==='function') renderSocial();
       }
       /* peer-er phone-e sathe sathe update, postgres miss holeo */
-      broadcast('friend',{action:action,from:me.id,to:peerId,ts:Date.now()});
+      broadcast('friend',{action:action,from:me.id,to:peerId,ts:Date.now(),reqId:(action==='send'&&res.data)?res.data.id:reqId});
     }).catch(function(err){
       if(err && (err.code==='23505'||/duplicate|unique/i.test(err.message||''))){
         toast('Request age thekei ache broh ⏳');
