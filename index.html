@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Sohol Chat">
 <meta name="application-name" content="Sohol Chat">
-<meta name="app-version" content="2026.12.17-7">
+<meta name="app-version" content="2026.12.17-8">
 <meta name="description" content="Sohol Chat — bondhuder sathe private chat, group, voice/video call, story, profile ar All-in-One AI. Phone-e app hishebe install kore home screen theke kholo.">
 <link rel="canonical" href="https://m06379899-del.github.io/sohol-chat/">
 <meta property="og:url" content="https://m06379899-del.github.io/sohol-chat/">
@@ -1305,7 +1305,7 @@
      video chhoto/low-fps, prefetch bondho, message queue te rekhe
      net ashle auto pathano. APK live URL khole bole web update
      manei APK update — version check kore banner dekhai. */
-  var APP_VERSION='2026.12.17-7';
+  var APP_VERSION='2026.12.17-8';
   var LIVE_URL='https://m06379899-del.github.io/sohol-chat/';
   var outbox=[], outboxBusy=false, outboxTimer=null, textInFlight=0, resubDelay=1200;
   function netProfile(){
@@ -5534,22 +5534,23 @@
       +'<span class="row-main"><span class="row-top"><span class="row-name">Notun group banao</span></span>'
       +'<span class="row-bottom"><span class="row-preview">Bondhuder niye group chat shuru koro</span></span></span></button>';
     var aiHTML=aiRowsHTML(q);
+    /* Sohol-er order: contact (bondhu & group) upore, AI Bondhura sobar niche */
     if(!others.length && !groups.length){
-      chatList.innerHTML=aiHTML+newGroupRow+'<div class="list-empty"><span class="big">👋</span><b>Ekhono keu join kore nai broh</b><br>'
-        +'Link ta bondhuder dao — tara join korle Discover theke friend request pathate parba.<br>Totokkhon uporer AI Bondhuder sathe chat koro 🤖</div>';
+      chatList.innerHTML=newGroupRow+'<div class="list-empty"><span class="big">👋</span><b>Ekhono keu join kore nai broh</b><br>'
+        +'Link ta bondhuder dao — tara join korle Discover theke friend request pathate parba.<br>Totokkhon nicher AI Bondhuder sathe chat koro 🤖</div>'+aiHTML;
       chatList.scrollTop=scroll;
       return;
     }
     if(!entries.length){
       chatList.innerHTML = q
-        ? aiHTML+'<div class="list-empty"><span class="big">🔍</span><b>Bondhu / group pawa gelo na</b><br>Message search er result niche dekho.</div>'+globalHitsHTML(q)
-        : aiHTML+newGroupRow+'<div class="list-empty"><span class="big">👥</span><b>Ekhono kono bondhu nai broh</b><br>'
+        ? '<div class="list-empty"><span class="big">🔍</span><b>Bondhu / group pawa gelo na</b><br>Message search er result niche dekho.</div>'+globalHitsHTML(q)+aiHTML
+        : newGroupRow+'<div class="list-empty"><span class="big">👥</span><b>Ekhono kono bondhu nai broh</b><br>'
           +'Discover tab theke friend request pathao. Accept holei ekhane chat shuru hobe.<br><br>'
-          +'<button type="button" class="act-btn primary" data-goto="discover">🔍 Discover e jao</button></div>';
+          +'<button type="button" class="act-btn primary" data-goto="discover">🔍 Discover e jao</button></div>'+aiHTML;
       chatList.scrollTop=scroll;
       return;
     }
-    chatList.innerHTML=aiHTML+newGroupRow+'<div class="section-title">💬 Bondhu &amp; Group</div>'+entries.map(function(en){
+    chatList.innerHTML='<div class="section-title">💬 Bondhu &amp; Group</div>'+entries.map(function(en){
       if(en.type==='group'){
         var g=en.g, glm=groupLast[g.id], gcount=groupUnread[g.id]||0;
         var gpreview, gcls='row-preview';
@@ -5589,7 +5590,7 @@
         +'<span class="row-bottom"><span class="'+previewCls+'">'+esc(preview)+'</span>'
         +(count?'<span class="unread-badge">'+(count>9?'9+':count)+'</span>':'')+'</span>'
         +'</span></button>';
-    }).join('')+globalHitsHTML(q);
+    }).join('')+globalHitsHTML(q)+newGroupRow+aiHTML;
     chatList.scrollTop=scroll;
   }
   function globalHitsHTML(q){
