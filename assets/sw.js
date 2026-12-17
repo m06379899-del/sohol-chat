@@ -35,35 +35,48 @@ self.addEventListener('activate', function (e) {
   e.waitUntil(self.clients.claim());
 });
 
-/* ---- Web Push: app bondho thakleo call/message notification ---- */
+/* ---- Web Push: app bondho thakleo call/message notification ----
+   Server 'high' urgency diye pathay — phone ghumiye thakleo push
+   ekhoni ashe. Call notification full-screen intent style:
+   requireInteraction + renotify + jore vibration + Accept/Decline,
+   screen jege othe, tap na kora porjonto jay na. */
 self.addEventListener('push', function (e) {
   var d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) {
     try { d = { body: e.data ? e.data.text() : '' }; } catch (err2) {}
   }
-  var isCall = d.type === 'call' || d.tag === 'sohol-call';
+  var isCall = d.type === 'call' || d.tag === 'sohol-call' && d.type !== 'missed-call';
+  var isMissed = d.type === 'missed-call';
   var title = d.title || (isCall
     ? ((d.fromName || 'Bondhu') + ' call kortese 📞')
+    : isMissed ? ('📵 Missed call — ' + (d.fromName || 'Bondhu'))
     : 'Sohol Chat');
   var body = d.body || (isCall
-    ? ((d.kind === 'video' ? 'Video' : 'Voice') + ' call — tap kore accept koro')
+    ? ((d.kind === 'video' ? 'Video' : 'Voice') + ' call — Accept chaplei kotha hobe')
+    : isMissed ? 'Tap kore abar call koro'
     : 'Notun message ashse 💬');
   var opts = {
     body: body,
-    tag: d.tag || (isCall ? 'sohol-call' : 'sohol-chat'),
-    renotify: true,
+    tag: d.tag || (isCall || isMissed ? 'sohol-call' : 'sohol-chat'),
+    renotify: true, /* prottek re-ring push-e abar bajbe + screen jagbe */
     silent: false, /* phone-er notification ringtone bajbei */
     timestamp: Date.now(),
     icon: ICON,
     badge: ICON,
-    vibrate: isCall ? [600, 250, 600, 250, 800, 250, 800] : [160, 80, 160],
-    requireInteraction: !!isCall,
+    lang: 'bn',
+    dir: 'ltr',
+    vibrate: isCall ? [700, 250, 700, 250, 900, 250, 900, 250, 900]
+      : isMissed ? [250, 120, 250] : [160, 80, 160],
+    requireInteraction: !!isCall, /* call notification nije nije jabe na */
     data: {
       type: isCall ? 'call' : (d.type || 'message'),
       callId: d.callId || '',
       partnerId: d.partnerId || d.from || '',
       groupId: d.groupId || '',
-      kind: d.kind || 'voice'
+      kind: d.kind || 'voice',
+      fn: d.fn || '',
+      declineToken: d.declineToken || '',
+      toUser: d.toUser || ''
     }
   };
   if (isCall) {
@@ -71,6 +84,8 @@ self.addEventListener('push', function (e) {
       { action: 'accept', title: '✅ Accept' },
       { action: 'decline', title: '❌ Decline' }
     ];
+  } else if (isMissed) {
+    opts.actions = [{ action: 'call-back', title: '📞 Call back' }];
   } else if (opts.data.partnerId || opts.data.groupId) {
     /* WhatsApp-er moto message notification-e Reply / Mark as read */
     opts.actions = [
@@ -110,8 +125,24 @@ self.addEventListener('notificationclick', function (e) {
   if (d.type === 'call' && (action === 'accept' || action === 'decline')) {
     bcPost({ type: 'call-action', action: action, callId: d.callId || '', partnerId: d.partnerId || '' });
   }
+  if (d.type === 'call' && action === 'decline') {
+    /* WhatsApp-er moto: app na khulei decline. App bondho thakle
+       BroadcastChannel pouchabe na, tai server diye caller ke
+       reject signal pathiye dao. */
+    if (d.fn && d.partnerId) {
+      e.waitUntil(fetch(d.fn, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'decline', to: d.partnerId, from: d.toUser || '', callId: d.callId || '', token: d.declineToken || '' })
+      }).catch(function () {}));
+    }
+    return;
+  }
   var extra = {};
-  if (d.type === 'call' && action !== 'decline') {
+  if (action === 'call-back' && d.partnerId) {
+    extra.callBack = d.partnerId;
+    extra.callKind = d.kind || 'voice';
+  } else if (d.type === 'call' && action !== 'decline') {
     extra.callAction = action === 'accept' ? 'accept' : 'open';
     if (d.callId) extra.callId = d.callId;
   } else if (d.partnerId) {
